@@ -1,8 +1,8 @@
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './index.css';
-import Layout from './common/Layout.jsx';
-import ProtectedRouter from './common/ProtectedRouter.jsx';
+import Layout from './common/Layout.js';
+import ProtectedRouter from './common/ProtectedRouter.js';
 import {
   Main,
   Profile,
