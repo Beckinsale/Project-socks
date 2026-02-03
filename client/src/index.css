@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 @import 'tailwindcss';
+=======
+
+/* @import "tw-animate-css"; */
+>>>>>>> 76a1da5119e7bd907cb331a0d1104c8d5878c4f7
 
 @plugin "tailwindcss-animate";
 
