@@ -8,7 +8,7 @@ module.exports = {
   async up(queryInterface) {
     const uniqueEnforcerEmail = new UniqueEnforcer();
 
-    async function createRandomUser(role) {
+    async function createRandomUser() {
       const name = faker.person.fullName();
       const [firstName, lastName] = name.toLowerCase().split(' ');
       const username = `${firstName}${faker.word.noun()}`;
@@ -25,7 +25,6 @@ module.exports = {
         username,
         email,
         password: hash,
-        role: 'seller',
         createdAt: new Date(),
         updatedAt: new Date(),
       };
@@ -42,7 +41,6 @@ module.exports = {
       return {
         username: '1234',
         email: '1234@mail.ru',
-        role: 'seller',
         password: hash,
         createdAt: new Date(),
         updatedAt: new Date(),

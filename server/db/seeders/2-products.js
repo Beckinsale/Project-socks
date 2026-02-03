@@ -10,9 +10,6 @@ module.exports = {
     const uniqueEnforcerProductName = new UniqueEnforcer();
 
     const sellerIds = await Users.findAll({
-      where: {
-        role: 'seller',
-      },
       attributes: ['id'],
       raw: true,
     });

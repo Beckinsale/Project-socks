@@ -23,10 +23,6 @@ module.exports = {
         allowNull: false,
         type: Sequelize.STRING
       },
-      role: {
-        type: Sequelize.ENUM('buyer', 'seller'),
-        defaultValue: 'seller',
-      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
