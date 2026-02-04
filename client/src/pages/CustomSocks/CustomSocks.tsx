@@ -1,15 +1,15 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate, useOutletContext } from "react-router-dom";
-import $api from "../../../shared/axios.instance.ts";
-import { UserType } from "../../types/auth.ts";
-import { Color, Pattern, Picture, Data, CustomSock } from "../../types/sock.ts";
-import Sock from "../../components/customSock/Sock.tsx";
-import ColorFilter from "../../components/filters/ColorFilter.tsx";
-import PatternFilter from "../../components/filters/PatternFilter.tsx";
-import PictureFilter from "../../components/filters/PictureFilter.tsx";
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import $api from '../../../shared/axios.instance.ts';
+import { UserType } from '../../types/auth.ts';
+import { Color, Pattern, Picture, Data, CustomSock } from '../../types/sock.ts';
+import Sock from '../../components/customSock/Sock.tsx';
+import ColorFilter from '../../components/filters/ColorFilter.tsx';
+import PatternFilter from '../../components/filters/PatternFilter.tsx';
+import PictureFilter from '../../components/filters/PictureFilter.tsx';
 
 export default function ConstructorSocks() {
-  const { user } = useOutletContext<UserType>();
+  const { user } = useOutletContext<UserType | null>();
   const navigate = useNavigate();
 
   const [data, setData] = useState<Data | null>(null);
@@ -17,7 +17,7 @@ export default function ConstructorSocks() {
   const [isFavorite, setIsFavorite] = useState<boolean>(false);
   const [customSockId, setCustomSockId] = useState<number | null>(null);
 
-  const [sockName, setSockName] = useState<string>("Кастомный носок");
+  const [sockName, setSockName] = useState<string>('Кастомный носок');
   const [price, setPrice] = useState<number>(900);
   const [quantity, setQuantity] = useState<number>(0);
 
@@ -30,7 +30,7 @@ export default function ConstructorSocks() {
       try {
         const response = await $api.get<{
           data: Data;
-        }>("/resources");
+        }>('/resources');
 
         setData({
           colors: response.data.data.colors,
@@ -40,9 +40,9 @@ export default function ConstructorSocks() {
         if (response.data.data.colors.length > 0)
           setIsColor(response.data.data.colors[0]);
       } catch (error: any) {
-        console.error("Ошибка загрузки данных: ", error);
+        console.error('Ошибка загрузки данных: ', error);
         if (error.response?.status === 404) {
-          navigate("/404", { replace: true });
+          navigate('/404', { replace: true });
         }
       } finally {
         setIsLoading(false);
@@ -54,7 +54,7 @@ export default function ConstructorSocks() {
 
   const createCustomSock = async (): Promise<number | null> => {
     if (!isColor) {
-      alert("Необходимо выбрать цвет");
+      alert('Необходимо выбрать цвет');
       return null;
     }
 
@@ -68,7 +68,7 @@ export default function ConstructorSocks() {
         quantity: 1,
       };
 
-      const response = await $api.post("/customSocks", payload);
+      const response = await $api.post('/customSocks', payload);
 
       if (response.status === 201 || response.status === 200) {
         const newSockId = response.data.data.id;
@@ -76,9 +76,9 @@ export default function ConstructorSocks() {
         return newSockId;
       }
     } catch (error: any) {
-      console.error("Ошибка создания носков: ", error);
+      console.error('Ошибка создания носков: ', error);
       if (error.response?.status === 404) {
-        navigate("/404", { replace: true });
+        navigate('/404', { replace: true });
       }
     }
     return null;
@@ -97,7 +97,7 @@ export default function ConstructorSocks() {
         }
       }
 
-      const response = await $api.post("/favorites/items", {
+      const response = await $api.post('/favorites/items', {
         customSocksId: sockId,
       });
 
@@ -105,9 +105,9 @@ export default function ConstructorSocks() {
         setIsFavorite(true);
       }
     } catch (error: any) {
-      console.error("Ошибка добавления в избранное: ", error);
+      console.error('Ошибка добавления в избранное: ', error);
       if (error.response?.status === 404) {
-        navigate("/404", { replace: true });
+        navigate('/404', { replace: true });
       }
     } finally {
       setIsLoading(false);
@@ -127,19 +127,19 @@ export default function ConstructorSocks() {
         }
       }
 
-      const response = await $api.post("/orders", {
+      const response = await $api.post('/orders', {
         customSocksId: sockId,
         totalPrice: price,
-        status: "pending",
+        status: 'pending',
       });
 
       if (response.status === 201 || response.status === 200) {
         setQuantity(quantity + 1);
       }
     } catch (error: any) {
-      console.error("Ошибка добавления в корзину: ", error);
+      console.error('Ошибка добавления в корзину: ', error);
       if (error.response?.status === 404) {
-        navigate("/404", { replace: true });
+        navigate('/404', { replace: true });
       }
     } finally {
       setIsLoading(false);
@@ -160,9 +160,9 @@ export default function ConstructorSocks() {
         setQuantity(quantity - 1);
       }
     } catch (error: any) {
-      console.error("Ошибка удаления из корзины: ", error);
+      console.error('Ошибка удаления из корзины: ', error);
       if (error.response?.status === 404) {
-        navigate("/404", { replace: true });
+        navigate('/404', { replace: true });
       }
     } finally {
       setIsLoading(false);
@@ -186,9 +186,19 @@ export default function ConstructorSocks() {
 
       <div>
         <div>
-          <div>
+          <div
+            style={{
+              height: '500px',
+              width: '350px',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              border: '1px solid #eee',
+              borderRadius: '12px',
+            }}
+          >
             <Sock
-              color={isColor?.code || "#3357FF"}
+              color={isColor?.code || '#3357FF'}
               pattern={isPattern?.filename || null}
               image={isPicture?.filename || null}
             />
@@ -206,7 +216,7 @@ export default function ConstructorSocks() {
                 onClick={addToFavorites}
                 disabled={isLoading || isFavorite}
               >
-                {isFavorite ? "В избранном" : "В избранное"}
+                {isFavorite ? 'В избранном' : 'В избранное'}
               </button>
             </div>
           </div>
