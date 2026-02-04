@@ -56,3 +56,11 @@ export interface PictureFilterProps {
   setisPicture: (picture: Picture | null) => void;
   pictures: Picture[];
 }
+
+export interface AddToCartButtonProps {
+  sockId: number | null;
+  initialQuantity?: number;
+  onQuantityChange?: (newQuantity: number) => void;
+  price: number; 
+  onCreateSock?: () => Promise<number | null>; 
+}

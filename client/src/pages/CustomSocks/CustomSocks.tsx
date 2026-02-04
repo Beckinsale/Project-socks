@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import $api from "../../../shared/axios.instance.ts";
 import { UserType } from "../../types/auth.ts";
@@ -7,6 +7,7 @@ import Sock from "../../components/customSock/Sock.tsx";
 import ColorFilter from "../../components/filters/ColorFilter.tsx";
 import PatternFilter from "../../components/filters/PatternFilter.tsx";
 import PictureFilter from "../../components/filters/PictureFilter.tsx";
+import AddToCartButton from "@/components/AddToCartButton/AddToCartButton.tsx";
 
 export default function ConstructorSocks() {
   const { user } = useOutletContext<UserType>();
@@ -30,7 +31,7 @@ export default function ConstructorSocks() {
       try {
         const response = await $api.get<{
           data: Data;
-        }>("/resurs");
+        }>("/resources");
 
         setData({
           colors: response.data.data.colors,
@@ -114,93 +115,6 @@ export default function ConstructorSocks() {
     }
   };
 
-  const addToCart = async (): Promise<void> => {
-    setIsLoading(true);
-    try {
-      let sockId = customSockId;
-
-      if (!sockId) {
-        sockId = await createCustomSock();
-        if (!sockId) {
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      const response = await $api.post("/orders", {
-        customSocksId: sockId,
-        totalPrice: price,
-        status: "pending",
-      });
-
-      if (response.status === 201 || response.status === 200) {
-        setQuantity(quantity + 1);
-      }
-    } catch (error: any) {
-      console.error("Ошибка добавления в корзину: ", error);
-      if (error.response?.status === 404) {
-        navigate("/404", { replace: true });
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const delToCart = async (): Promise<void> => {
-    setIsLoading(true);
-    try {
-      const sockId = customSockId;
-
-      if (!quantity || !sockId) {
-        return setIsLoading(false);
-      }
-
-      const response = await $api.delete(`/cart/iteam/${sockId}`);
-      if (response.status === 204 || response.status === 200) {
-        setQuantity(quantity - 1);
-      }
-    } catch (error: any) {
-      console.error("Ошибка удаления из корзины: ", error);
-      if (error.response?.status === 404) {
-        navigate("/404", { replace: true });
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const increaseQuantity = async (): Promise<void> => {
-    setIsLoading(true);
-    try {
-      await $api.post("/cart/action", {
-        action: "increase",
-      });
-
-      setQuantity(quantity + 1);
-    } catch (error) {
-      console.error("Ошибка:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const decreaseQuantity = async (): Promise<void> => {
-    setIsLoading(true);
-    try {
-      await $api.post("/cart/action", {
-        action: "decrease",
-      });
-
-      if (quantity > 0) {
-        setQuantity(quantity - 1);
-      }
-    } catch (error) {
-      console.error("Ошибка:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
     let calculatedPrice = 900;
     if (isPattern) calculatedPrice += 100;
@@ -230,22 +144,13 @@ export default function ConstructorSocks() {
             <div>{price} р</div>
 
             <div>
-              <button onClick={addToCart} disabled={isLoading}>
-                В корзину
-              </button>
-
-              <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
-                <button
-                  onClick={decreaseQuantity}
-                  disabled={isLoading || quantity === 0}
-                >
-                  -
-                </button>
-                <span>Количество: {quantity}</span>
-                <button onClick={increaseQuantity} disabled={isLoading}>
-                  +
-                </button>
-              </div>
+              <AddToCartButton
+                sockId={customSockId}
+                initialQuantity={quantity}
+                onQuantityChange={setQuantity}
+                price={price}
+                onCreateSock={createCustomSock}
+              />
 
               <button
                 onClick={addToFavorites}
