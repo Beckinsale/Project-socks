@@ -1,17 +1,8 @@
-interface Picture {
-  id: number;
-  name: string;
-  path: string;
-}
-
-interface PictureFilterProps {
-  picture: string;
-  setPicture: (picture: string) => void;
-  pictures: Picture[];
-}
+import {PictureFilterProps} from '../../types/sock'
 
 const PictureFilter: React.FC<PictureFilterProps> = ({
-  setPicture,
+  isPicture,
+  setisPicture,
   pictures,
 }) => {
   if (!pictures || pictures.length === 0) {

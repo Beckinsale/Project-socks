@@ -3,6 +3,10 @@ import { useNavigate, useOutletContext } from "react-router-dom";
 import $api from "../../../shared/axios.instance.ts";
 import { UserType } from "../../types/auth.ts";
 import { Color, Pattern, Picture, Data, CustomSock } from "../../types/sock.ts";
+import Sock from "../../components/customSock/Sock.tsx";
+import ColorFilter from "../../components/filters/ColorFilter.tsx";
+import PatternFilter from "../../components/filters/PatternFilter.tsx";
+import PictureFilter from "../../components/filters/PictureFilter.tsx";
 
 export default function ConstructorSocks() {
   const { user } = useOutletContext<UserType>();
@@ -11,31 +15,30 @@ export default function ConstructorSocks() {
   const [data, setData] = useState<Data | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isFavorite, setIsFavorite] = useState<boolean>(false);
-  const [quantity, setQuantity] = useState<number>(0);
   const [customSockId, setCustomSockId] = useState<number | null>(null);
 
   const [sockName, setSockName] = useState<string>("Кастомный носок");
-  const [isColor, setIsColor] = useState<number | null>(null);
-  const [isPattern, setisPattern] = useState<number | null>(null);
-  const [isPicture, setisPicture] = useState<number | null>(null);
   const [price, setPrice] = useState<number>(900);
+  const [quantity, setQuantity] = useState<number>(0);
+
+  const [isColor, setIsColor] = useState<Color | null>(null);
+  const [isPattern, setisPattern] = useState<Pattern | null>(null);
+  const [isPicture, setisPicture] = useState<Picture | null>(null);
 
   useEffect(() => {
     const allData = async (): Promise<void> => {
       try {
-        const [colors, patterns, pictures] = await Promise.all([
-          $api.get<{ data: Color[] }>("/colors"),
-          $api.get<{ data: Pattern[] }>("/pattern"),
-          $api.get<{ data: Picture[] }>("/picture"),
-        ]);
+        const response = await $api.get<{
+          data: Data;
+        }>("/resurs");
 
         setData({
-          colors: colors.data.data,
-          patterns: patterns.data.data,
-          pictures: pictures.data.data,
+          colors: response.data.data.colors,
+          patterns: response.data.data.patterns,
+          pictures: response.data.data.pictures,
         });
-
-        setIsColor(colors.data.data[0].id);
+        if (response.data.data.colors.length > 0)
+          setIsColor(response.data.data.colors[0]);
       } catch (error: any) {
         console.error("Ошибка загрузки данных: ", error);
         if (error.response?.status === 404) {
@@ -51,7 +54,7 @@ export default function ConstructorSocks() {
 
   const createCustomSock = async (): Promise<number | null> => {
     if (!isColor) {
-      alert("Необходимо выберать цвет");
+      alert("Необходимо выбрать цвет");
       return null;
     }
 
@@ -59,9 +62,9 @@ export default function ConstructorSocks() {
       const payload: CustomSock = {
         name: sockName,
         price: price,
-        colorId: isColor,
-        patternId: isPattern,
-        pictureId: isPicture,
+        colorId: isColor.id,
+        patternId: isPattern?.id || null,
+        pictureId: isPicture?.id || null,
         quantity: 1,
       };
 
@@ -156,8 +159,8 @@ export default function ConstructorSocks() {
       if (response.status === 204 || response.status === 200) {
         setQuantity(quantity - 1);
       }
-    } catch (error) {
-      console.error("Ошибка удалени из корзины: ", error);
+    } catch (error: any) {
+      console.error("Ошибка удаления из корзины: ", error);
       if (error.response?.status === 404) {
         navigate("/404", { replace: true });
       }
@@ -177,6 +180,58 @@ export default function ConstructorSocks() {
     return <div>Загрузка...</div>;
   }
 
-  return <div>ConstructorSocks</div>;
-}
+  return (
+    <div>
+      <h1>Конструктор носков</h1>
 
+      <div>
+        <div>
+          <div>
+            <Sock
+              color={isColor?.code || "#3357FF"}
+              pattern={isPattern?.filename || null}
+              image={isPicture?.filename || null}
+            />
+          </div>
+
+          <div>
+            <div>{price} р</div>
+
+            <div>
+              <button onClick={addToCart} disabled={isLoading}>
+                В корзину
+              </button>
+
+              <button
+                onClick={addToFavorites}
+                disabled={isLoading || isFavorite}
+              >
+                {isFavorite ? "В избранном" : "В избранное"}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <ColorFilter
+            isColor={isColor}
+            setIsColor={setIsColor}
+            colors={data.colors}
+          />
+
+          <PatternFilter
+            isPattern={isPattern}
+            setisPattern={setisPattern}
+            patterns={data.patterns}
+          />
+
+          <PictureFilter
+            isPicture={isPicture}
+            setisPicture={setisPicture}
+            pictures={data.pictures}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

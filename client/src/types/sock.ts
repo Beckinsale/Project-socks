@@ -1,20 +1,22 @@
 export interface Color {
   id: number;
-  hex: string;
+  code: string;
   name: string;
-  default: boolean;
+  default?: boolean;
 }
 
 export interface Pattern {
   id: number;
   name: string;
   childNodeId: number | null;
+  filename: string;
 }
 
 export interface Picture {
   id: number;
   name: string;
-  path: string;
+  filename: string;
+  
 }
 
 export interface Data {
@@ -31,4 +33,26 @@ export interface CustomSock {
   patternId: number | null;
   pictureId: number | null;
   quantity?: number;
+}
+
+
+
+
+
+export interface ColorFilterProps {
+  isColor: Color | null;
+  setIsColor: (color: Color) => void;
+  colors: Color[];
+}
+
+export interface PatternFilterProps {
+  isPattern: Pattern | null;
+  setisPattern: (pattern: Pattern | null) => void;
+  patterns: Pattern[];
+}
+
+export interface PictureFilterProps {
+  isPicture: Picture | null;
+  setisPicture: (picture: Picture | null) => void;
+  pictures: Picture[];
 }
