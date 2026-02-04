@@ -75,12 +75,23 @@ router.put(
 
 router.delete('/:id', verifyAccessToken, verifySockAuthor, async (req, res) => {
   const { sock } = res.locals;
+  const { orderId, price, quantity } = sock;
 
   try {
     await sock.destroy();
 
-    res.status(204).json({
+    if (orderId) {
+      const cart = await Orders.findByPk(orderId);
+      if (cart) {
+        const newPrice = price * quantity;
+        await cart.decrement('totalPrice', { by: newPrice });
+        await cart.reload();
+      }
+    }
+
+    res.status(200).json({
       message: 'Носок удалён',
+      cart,
     });
   } catch (err) {
     console.error(`error ${req.method} ${req.path} `, err);

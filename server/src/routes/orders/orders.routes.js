@@ -1,25 +1,72 @@
 const express = require('express');
 const router = express.Router();
-const { Products, Carts, Cart_Items } = require('../../../db/models');
+const { CustomSocks, Orders } = require('../../../db/models');
 const verifyAccessToken = require('../../../middleware/verifyAccessToken');
 const loadCart = require('../../../middleware/loadCart');
 const loadCartItem = require('../../../middleware/loadCartItem');
 const validateNumbers = require('../../../middleware/validateNumbers');
 
-router.get('/', verifyAccessToken, loadCart, async (_, res) => {
+router.get('/', verifyAccessToken, async (req, res) => {
+  const { id: userId } = res.locals.user;
+
+  try {
+    const orders = await Orders.findAll({
+      where: { userId, status: 'paid' },
+      order: [['createdAt', 'DESC']],
+      include: [
+        {
+          association: 'customSocks',
+          attributes: ['id', 'price', 'quantity'],
+          include: [
+            {
+              association: 'pattern',
+              attributes: ['name', 'filename'],
+            },
+            {
+              association: 'picture',
+              attributes: ['name', 'filename'],
+            },
+            {
+              association: 'color',
+              attributes: ['name', 'code'],
+            },
+          ],
+        },
+      ],
+    });
+    res.status(200).json({ data: orders });
+  } catch (err) {
+    console.error(`error ${req.method} ${req.path} `, err);
+    res.status(500).json({ message: 'Ошибка, носки не получены' });
+  }
+});
+
+router.post('/', verifyAccessToken, loadCart, async (req, res) => {
   const cart = res.locals.cart;
-  const cartItems = cart.products.map((product) => {
-    const { dataValues } = product;
-    const { Cart_Items, ...rest } = dataValues;
-    return { ...rest, quantity: Cart_Items.quantity };
-  });
 
-  const sumItems = cartItems.reduce(
-    (acc, product) => (acc += product.price * product.quantity),
-    0,
-  );
+  try {
+    const socksCount = await CustomSocks.count({
+      where: { orderId: cart.id },
+    });
 
-  res.status(200).json({ data: cartItems, sum: sumItems });
+    if (socksCount === 0) {
+      return res.status(400).json({
+        error: 'Корзина пуста. Добавьте товары перед оформлением.',
+      });
+    }
+
+    await cart.update({
+      status: 'paid',
+    });
+
+    res.status(200).json({
+      message: 'Заказ успешно оформлен',
+      data: cart,
+    });
+  } catch (err) {
+    console.error(`error ${req.method} ${req.path} `, err);
+    res.status(500).json({ message: 'Ошибка при оформлении заказа' });
+  }
 });
 
 router.post(
@@ -41,7 +88,7 @@ router.post(
     }
 
     try {
-      const sock = await CustomSocks.create({
+      await CustomSocks.create({
         name,
         price: +price,
         quantity: 1,
@@ -52,12 +99,12 @@ router.post(
         userId,
       });
 
+      await cart.increment('totalPrice', { by: price });
+      await cart.reload();
+
       res.status(201).json({
         message: 'Носок добавлен в корзину',
-        data: {
-          sock,
-          cart,
-        },
+        data: cart,
       });
     } catch (err) {
       console.error(`error ${req.method} ${req.path} `, err);
@@ -74,38 +121,46 @@ router.put(
   async (req, res) => {
     const { action } = req.body;
     const cart = res.locals.cart;
-    const sock = res.locals.cartItem;
+    const sock = res.locals.sock;
 
     try {
       if (action === 'increase') {
         await sock.increment('quantity');
         await cart.increment('totalPrice', { by: sock.price });
 
+        await sock.reload();
+        await cart.reload();
+
         return res.json({
           message: 'Количество увеличено',
-          quantity: sock.quantity + 1,
-          cartTotal: cart.total_price + sock.price,
+          quantity: sock.quantity,
+          cartTotal: cart.totalPrice,
         });
       }
 
       if (action === 'decrease') {
         if (sock.quantity > 1) {
           await sock.decrement('quantity');
-          await cart.decrement('total_price', { by: sock.price });
+          await cart.decrement('totalPrice', { by: sock.price });
+
+          await sock.reload();
+          await cart.reload();
 
           return res.json({
             message: 'Количество уменьшено',
-            quantity: sock.quantity - 1,
-            cartTotal: cart.total_price - sock.price,
+            quantity: sock.quantity,
+            cartTotal: cart.totalPrice,
           });
         } else {
           await sock.destroy();
-          await cart.decrement('total_price', { by: sock.price });
+          await cart.decrement('totalPrice', { by: sock.price });
+
+          await cart.reload();
 
           return res.json({
             message: 'Товар удален из корзины',
             quantity: 0,
-            cartTotal: cart.total_price - sock.price,
+            cartTotal: cart.totalPrice,
           });
         }
       }
@@ -126,11 +181,20 @@ router.delete(
   loadCart,
   loadCartItem,
   async (req, res) => {
-    const cartItem = res.locals.cartItem;
+    const sock = res.locals.sock;
+    const cart = res.locals.cart;
+    const { price, quantity } = sock;
 
     try {
-      await cartItem.destroy();
-      res.status(204).end();
+      const newPrice = price * quantity;
+      await sock.destroy();
+      await cart.decrement('totalPrice', { by: newPrice });
+      await cart.reload();
+
+      res.status(200).json({
+        message: 'Носок удален',
+        cart,
+      });
     } catch (err) {
       console.error(`error ${req.method} ${req.path} `, err);
       res.status(500).json({ error: 'Ошибка, товар не удалился' });
