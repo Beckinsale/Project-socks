@@ -1,8 +1,8 @@
-import { createRoot } from 'react-dom/client';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
-import './index.css';
-import Layout from './common/Layout.js';
-import ProtectedRouter from './common/ProtectedRouter.js';
+import { createRoot } from "react-dom/client";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import "./index.css";
+import Layout from "./common/Layout.js";
+import ProtectedRouter from "./common/ProtectedRouter.js";
 
 import {
   Main,
@@ -13,20 +13,21 @@ import {
   Login,
   Error,
   Page404,
-} from './pages/index.js';
+} from "./pages/index.js";
+import Cart from "./pages/Cart/Cart.js";
 
 const router = createBrowserRouter([
   {
-    path: '/',
+    path: "/",
     element: <Layout />,
     errorElement: <Error />,
     children: [
       {
-        path: '/',
+        path: "/",
         element: <Main />,
       },
       {
-        path: '/profile',
+        path: "/profile",
         element: (
           <ProtectedRouter>
             <Profile />
@@ -34,31 +35,33 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/create',
-        element: (
-            <CustomSocks />
-        ),
+        path: "/create",
+        element: <CustomSocks />,
       },
       {
-        path: '/products/:id',
+        path: "/products/:id",
         element: <ProductDetail />,
       },
       {
-        path: '/register',
+        path: "/register",
         element: <Register />,
       },
       {
-        path: '/login',
+        path: "/login",
         element: <Login />,
       },
       {
-        path: '*',
+        path: "/cart",
+        element: <Cart />,
+      },
+      {
+        path: "*",
         element: <Page404 />,
       },
     ],
   },
 ]);
 
-createRoot(document.getElementById('root')).render(
+createRoot(document.getElementById("root")).render(
   <RouterProvider router={router} />,
 );
