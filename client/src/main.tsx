@@ -7,6 +7,8 @@ import ProtectedRouter from "./common/ProtectedRouter.js";
 import {
   Main,
   Profile,
+  Cart,
+  Favorite,
   ProductDetail,
   CustomSocks,
   Register,
@@ -14,7 +16,6 @@ import {
   Error,
   Page404,
 } from "./pages/index.js";
-import Cart from "./pages/Cart/Cart.js";
 
 const router = createBrowserRouter([
   {
@@ -27,20 +28,8 @@ const router = createBrowserRouter([
         element: <Main />,
       },
       {
-        path: "/profile",
-        element: (
-          <ProtectedRouter>
-            <Profile />
-          </ProtectedRouter>
-        ),
-      },
-      {
         path: "/create",
         element: <CustomSocks />,
-      },
-      {
-        path: "/products/:id",
-        element: <ProductDetail />,
       },
       {
         path: "/register",
@@ -51,8 +40,24 @@ const router = createBrowserRouter([
         element: <Login />,
       },
       {
+        path: "/products/:id",
+        element: <ProductDetail />,
+      },
+      {
+        path: "/profile",
+        element: (
+          <ProtectedRouter>
+            <Profile />
+          </ProtectedRouter>
+        ),
+      },
+      {
         path: "/cart",
-        element: <Cart />,
+        element: (
+          <ProtectedRouter>
+            <Cart />
+          </ProtectedRouter>
+        ),
       },
       {
         path: "*",
