@@ -1,6 +1,6 @@
-import { Dispatch, SetStateAction, useState } from 'react';
-import { UserType } from '@/types/auth';
-import { Link, useNavigate } from 'react-router-dom';
+import { Dispatch, SetStateAction, useState } from "react";
+import { UserType } from "@/types/auth";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Heart,
   ShoppingCart,
@@ -10,12 +10,12 @@ import {
   Settings,
   LogIn,
   UserPlus,
-} from 'lucide-react';
+} from "lucide-react";
 
-import $api, { setAccessToken } from '../../../shared/axios.instance';
+import $api, { setAccessToken } from "../../../shared/axios.instance";
 
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +23,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from "@/components/ui/dropdown-menu";
 
 interface HeaderProps {
   user: UserType | null;
@@ -36,19 +36,16 @@ export default function Header({ user, setUser }: HeaderProps) {
 
   const logoutHandler = async () => {
     try {
-      await $api.post('/user/logout');
+      await $api.post("/user/logout");
       setUser(null);
-      setAccessToken('');
-      navigate('/');
+      setAccessToken("");
+      navigate("/");
     } catch (error) {
       console.log(error);
     }
   };
 
-  const navLinks = [
-    { href: '/', label: 'Главная' },
-    { href: '/create', label: 'Создать носок' },
-  ];
+  const navLinks = [{ href: "/create", label: "Создать носок" }];
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white border-b">
@@ -72,18 +69,22 @@ export default function Header({ user, setUser }: HeaderProps) {
         <div className="items-center hidden gap-2 md:flex">
           {user ? (
             <>
+              {/* feature/13-04 - значок избранного */}
               <Button
                 variant="ghost"
                 size="icon"
                 className="cursor-pointer text-muted-foreground hover:text-purple-600"
+                onClick={() => navigate("/favorites")}
               >
                 <Heart className="w-5 h-5" />
                 <span className="sr-only">Избранное</span>
               </Button>
+              {/* feature/13-03 - значок корзины */}
               <Button
                 variant="ghost"
                 size="icon"
                 className="cursor-pointer text-muted-foreground hover:text-purple-600"
+                onClick={() => navigate("/cart")}
               >
                 <ShoppingCart className="w-5 h-5" />
                 <span className="sr-only">Корзина</span>
@@ -101,7 +102,7 @@ export default function Header({ user, setUser }: HeaderProps) {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel>
-                    Привет, {user.username || 'Пользователь'}!
+                    Привет, {user.username || "Пользователь"}!
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
