@@ -40,12 +40,12 @@ module.exports = (sequelize, DataTypes) => {
       modelName: 'Users',
       defaultScope: {
         attributes: {
-          exclude: ['password', 'refToken', 'createdAt', 'updatedAt'],
+          exclude: ['password', 'refToken', 'updatedAt'],
         },
       },
       scopes: {
         withPassword: {
-          attributes: { exclude: ['refToken', 'createdAt', 'updatedAt'] },
+          attributes: { exclude: ['refToken', 'updatedAt'] },
         },
       },
     },

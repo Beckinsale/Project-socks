@@ -1,55 +1,41 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcrypt');
-const { Users, Products } = require('../../../db/models');
+const { Users, Orders, CustomSocks } = require('../../../db/models');
 const createToken = require('../../../utils/generateToken');
 const cookieConfig = require('../../config/cookie.config');
 const verifyAccessToken = require('../../../middleware/verifyAccessToken');
 
-router.get('/roles', async (req, res) => {
+router.get('/profile', verifyAccessToken, async (req, res) => {
+  const { id: userId } = res.locals.user;
+
   try {
-    const users = await Users.findOne();
-    const roles = await users.rawAttributes.role.values;
+    const orders = await Orders.findAll({
+      where: { userId },
+      order: [['createdAt', 'DESC']],
+    });
 
-    if (!roles || roles.length === 0) {
-      return res.status(404).json({
-        error: 'Роль не найдена',
-      });
-    }
+    const customSocks = await CustomSocks.findAll({
+      where: { userId },
+      order: [['createdAt', 'DESC']],
+    });
 
-    res.status(200).json({ data: roles });
+    const user = await Users.findByPk(userId, {
+      raw: true,
+    });
+
+    res.status(200).json({
+      data: {
+        orders,
+        customSocks,
+        user,
+      },
+    });
   } catch (err) {
     console.error(`error ${req.method} ${req.path} `, err);
-    res.status(500).json({ error: 'Ошибка, не удалось найти роль' });
+    res.status(500).json({ message: 'Ошибка получения профиля' });
   }
 });
-
-router.get(
-  '/products',
-  verifyAccessToken,
-  async (req, res) => {
-    const { id: userId } = res.locals.user;
-
-    try {
-      const products = await Products.findAll({
-        where: { sellerId: userId },
-        order: [['createdAt', 'DESC']],
-      });
-
-      if (products.length === 0) {
-        return res.status(200).json({
-          message: 'Нет товаров',
-          data: [],
-        });
-      }
-
-      res.status(200).json({ data: products });
-    } catch (err) {
-      console.error(`error ${req.method} ${req.path} `, err);
-      res.status(500).json({ message: 'Ошибка, товар не создан' });
-    }
-  },
-);
 
 router.get('/', verifyAccessToken, (_, res) => {
   const { user } = res.locals;
@@ -57,7 +43,7 @@ router.get('/', verifyAccessToken, (_, res) => {
 });
 
 router.post('/register', async (req, res) => {
-  const { username, email, password, role } = req.body;
+  const { username, email, password } = req.body;
 
   if (!(username && email && password)) {
     return res.status(409).json({
@@ -68,7 +54,7 @@ router.post('/register', async (req, res) => {
   try {
     const [user, isCreated] = await Users.findOrCreate({
       where: { email },
-      defaults: { username, email, password, role },
+      defaults: { username, email, password },
     });
 
     if (!isCreated) {
@@ -80,7 +66,11 @@ router.post('/register', async (req, res) => {
     const sendUser = user.toJSON();
     const { accessToken, refreshToken } = createToken({ user: sendUser });
 
+    user.refToken = refreshToken;
+    await user.save();
+
     res.cookie('refreshToken', refreshToken, cookieConfig).json({
+      message: 'Регистрация успешна',
       user: sendUser,
       accessToken,
     });
@@ -101,7 +91,6 @@ router.post('/login', async (req, res) => {
   try {
     const user = await Users.scope('withPassword').findOne({
       where: { email },
-      raw: true,
     });
 
     if (!user) {
@@ -116,20 +105,34 @@ router.post('/login', async (req, res) => {
       return;
     }
 
-    const { accessToken, refreshToken } = createToken({ user });
+    const sendUser = user.toJSON();
+    const { accessToken, refreshToken } = createToken({ user: sendUser });
+
+    user.refToken = refreshToken;
+    await user.save();
 
     res
       .status(200)
       .cookie('refreshToken', refreshToken, cookieConfig)
-      .json({ message: 'Авторизация успешна', user, accessToken });
+      .json({ message: 'Авторизация успешна', user: sendUser, accessToken });
   } catch (error) {
     console.log('Упал эндпоинд login', error);
     res.status(500).json({ message: 'Упал эндпоинд login' });
   }
 });
 
-router.post('/logout', (_, res) => {
-  res.clearCookie('refreshToken').json({ message: 'OK' });
+router.post('/logout', verifyAccessToken, async (_, res) => {
+  const { id } = res.locals.user;
+
+  try {
+    await Users.update({ refToken: null }, { where: { id } });
+    res.clearCookie('refreshToken').json({ message: 'Выход успешно выполнен' });
+  } catch (error) {
+    console.error('Ошибка при логауте:', error);
+    res
+      .clearCookie('refreshToken')
+      .json({ message: 'Выход выполнен (с ошибкой сервера)' });
+  }
 });
 
 module.exports = router;
