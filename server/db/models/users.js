@@ -4,14 +4,18 @@ const bcrypt = require('bcrypt');
 const { Model } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
   class Users extends Model {
-    static associate({ Products, Carts }) {
-      this.hasMany(Products, {
-        foreignKey: 'sellerId',
-        as: 'products',
-      });
-      this.hasOne(Carts, {
+    static associate({ CustomSocks, Orders, Favorites }) {
+      this.hasMany(Orders, {
         foreignKey: 'userId',
-        as: 'cart',
+        as: 'orders',
+      });
+      this.hasMany(CustomSocks, {
+        foreignKey: 'userId',
+        as: 'customSocks',
+      });
+      this.hasMany(Favorites, {
+        foreignKey: 'userId',
+        as: 'favorites',
       });
     }
 
@@ -20,6 +24,7 @@ module.exports = (sequelize, DataTypes) => {
       delete attributes.createdAt;
       delete attributes.updatedAt;
       delete attributes.password;
+      delete attributes.refToken;
       return attributes;
     }
   }
@@ -28,16 +33,19 @@ module.exports = (sequelize, DataTypes) => {
       username: DataTypes.STRING,
       email: DataTypes.STRING,
       password: DataTypes.STRING,
+      refToken: DataTypes.STRING,
     },
     {
       sequelize,
       modelName: 'Users',
       defaultScope: {
-        attributes: { exclude: ['password', 'createdAt', 'updatedAt'] },
+        attributes: {
+          exclude: ['password', 'refToken', 'createdAt', 'updatedAt'],
+        },
       },
       scopes: {
         withPassword: {
-          attributes: { exclude: ['createdAt', 'updatedAt'] },
+          attributes: { exclude: ['refToken', 'createdAt', 'updatedAt'] },
         },
       },
     },

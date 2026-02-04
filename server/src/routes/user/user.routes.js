@@ -5,7 +5,6 @@ const { Users, Products } = require('../../../db/models');
 const createToken = require('../../../utils/generateToken');
 const cookieConfig = require('../../config/cookie.config');
 const verifyAccessToken = require('../../../middleware/verifyAccessToken');
-const checkRole = require('../../../middleware/checkRole');
 
 router.get('/roles', async (req, res) => {
   try {
@@ -28,7 +27,6 @@ router.get('/roles', async (req, res) => {
 router.get(
   '/products',
   verifyAccessToken,
-  checkRole('seller'),
   async (req, res) => {
     const { id: userId } = res.locals.user;
 

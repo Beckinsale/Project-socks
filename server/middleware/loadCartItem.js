@@ -1,14 +1,14 @@
-const { Cart_Items } = require('../db/models');
+const { CustomSocks } = require('../db/models');
 
 async function loadCartItem(req, res, next) {
-  const productId = req.params.id;
+  const customSockId = req.params.id;
   const cart = res.locals.cart;
 
   try {
-    const cartItem = await Cart_Items.findOne({
+    const cartItem = await CustomSocks.findOne({
       where: {
-        cartId: cart.id,
-        productId,
+        id: customSockId,
+        orderId: cart.id,
       },
     });
 

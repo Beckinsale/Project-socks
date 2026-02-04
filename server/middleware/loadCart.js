@@ -1,33 +1,22 @@
-const { Carts } = require('../db/models');
+const { Orders } = require('../db/models');
 
 async function loadCart(req, res, next) {
   const { user } = res.locals;
 
   try {
-    const cart = await Carts.findOne({
-      where: { userId: user.id },
+    const [cart] = await Orders.findOrCreate({
+      where: { userId: user.id, status: 'cart' },
+      defaults: {
+        userId: user.id,
+        status: 'cart',
+        totalPrice: 0,
+      },
       include: [
         {
-          association: 'products',
-          raw: true,
-          through: {
-            attributes: ['quantity'],
-          },
+          association: 'customSocks',
         },
       ],
     });
-
-    if (!cart) {
-      return res.status(200).json({
-        data: [],
-        message: 'Корзина не найдена',
-      });
-    } else if (!cart.products.length) {
-      return res.status(200).json({
-        data: [],
-        message: 'Товары в корзине не найдены',
-      });
-    }
 
     res.locals.cart = cart;
     next();

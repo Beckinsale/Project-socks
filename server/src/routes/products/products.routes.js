@@ -2,7 +2,6 @@ const router = require('express').Router();
 const { Products } = require('../../../db/models');
 const verifyAccessToken = require('../../../middleware/verifyAccessToken');
 const verifyProductsAuthor = require('../../../middleware/verifyProductsAuthor');
-const checkRole = require('../../../middleware/checkRole');
 const prepareUpdateData = require('../../../utils/prepareUpdateData');
 
 router.get('/', async (req, res) => {
@@ -51,7 +50,7 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-router.post('/', verifyAccessToken, checkRole('seller'), async (req, res) => {
+router.post('/', verifyAccessToken, async (req, res) => {
   const { id: userId } = res.locals.user;
   const { title, article, description, price, photo, stock } = req.body;
 
