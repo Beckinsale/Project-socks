@@ -91,7 +91,7 @@ router.delete('/:id', verifyAccessToken, verifySockAuthor, async (req, res) => {
 
     res.status(200).json({
       message: 'Носок удалён',
-      cart,
+      data: cart,
     });
   } catch (err) {
     console.error(`error ${req.method} ${req.path} `, err);
