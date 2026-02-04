@@ -30,7 +30,7 @@ export default function ConstructorSocks() {
       try {
         const response = await $api.get<{
           data: Data;
-        }>("/resurs");
+        }>("/resources");
 
         setData({
           colors: response.data.data.colors,
