@@ -8,7 +8,7 @@ module.exports = {
       [
         {
           name: 'Нет',
-          filename: null,
+          filename: 'none.png',
           createdAt: new Date(),
           updatedAt: new Date(),
         },
