@@ -118,7 +118,7 @@ const Sock: ({
         {image && (
           <image
             href={imagePath}
-            x="178"  
+            x="179"  
             y="80"
             width="32"
             height="32"
