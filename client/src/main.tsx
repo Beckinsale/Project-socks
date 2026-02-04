@@ -9,7 +9,7 @@ import {
   Profile,
   Cart,
   Favorite,
-  ProductDetail,
+  DetailSock,
   CustomSocks,
   Register,
   Login,
@@ -32,6 +32,10 @@ const router = createBrowserRouter([
         element: <CustomSocks />,
       },
       {
+        path: "/create/:id",
+        element: <DetailSock />,
+      },
+      {
         path: "/register",
         element: <Register />,
       },
@@ -40,14 +44,18 @@ const router = createBrowserRouter([
         element: <Login />,
       },
       {
-        path: "/products/:id",
-        element: <ProductDetail />,
-      },
-      {
         path: "/profile",
         element: (
           <ProtectedRouter>
             <Profile />
+          </ProtectedRouter>
+        ),
+      },
+      {
+        path: "/favorites",
+        element: (
+          <ProtectedRouter>
+            <Favorite />
           </ProtectedRouter>
         ),
       },

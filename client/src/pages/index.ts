@@ -4,7 +4,7 @@ export { default as Login } from './Login/Login';
 export { default as Register } from './Register/Register';
 
 export { default as Profile } from './Profile/Profile';
-export { default as ProductDetail } from './ProductDetail/ProductDetail';
+export { default as DetailSock } from './DetailSock/DetailSock';
 export { default as Favorite } from './Favorite/Favorite';
 export { default as Cart } from './Cart/Cart';
 

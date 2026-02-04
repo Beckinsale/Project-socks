@@ -25,7 +25,7 @@ export default function ProductDetail() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    $api(`/products/${id}`)
+    $api(`/socks/${id}`)
       .then((response) => {
         setProduct(response.data.data);
       })
