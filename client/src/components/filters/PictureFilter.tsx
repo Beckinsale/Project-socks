@@ -10,19 +10,28 @@ const PictureFilter: React.FC<PictureFilterProps> = ({
   }
 
   return (
-    <div>
-      {pictures.map((item) => (
-        <button
-          key={item.id}
-          style={{
-            backgroundImage: `url(${item.path})`,
-          }}
-          onClick={() => setPicture(item.id.toString())}
-          title={item.name}
-        >
-          {item.name}
-        </button>
-      ))}
+   <div>
+      <h2>3. Выберите картинку</h2>
+      <div
+        style={{
+          display: "flex",
+          gap: "10px",
+        }}
+      >
+        {pictures.map((item) => (
+          <button
+            key={item.id}
+            style={{
+              color: isPicture?.id === item.id ? "#7240dfff"  : "#29313eff",
+              backgroundImage: `url(${item.filename})`,
+            }}
+            onClick={() => setisPicture(item)}
+            title={item.name}
+          >
+            {item.name}
+          </button>
+        ))}
+      </div>
     </div>
   );
 };

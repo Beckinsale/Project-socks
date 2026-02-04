@@ -8,7 +8,7 @@ export interface Color {
 export interface Pattern {
   id: number;
   name: string;
-  childNodeId: number | null;
+  childNodeId?: number | null;
   filename: string;
 }
 
