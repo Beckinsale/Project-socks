@@ -11,14 +11,22 @@ const ColorFilter: React.FC<ColorFilterProps> = ({
 
   return (
     <div>
+      <h2>
+        1. Выберите цвет
+      </h2>
       <div>
         {colors.map((color) => (
           <button
             key={color.id}
             style={{
-              backgroundColor: color.hex,
+              width: '55px',
+              height: '55px',
+              border: isColor?.id === color.id ? '4px solid #667eea' : '4px solid #e5e7eb',
+              borderRadius: '50%',
+              cursor: 'pointer',
+              backgroundColor: color.code,
             }}
-            onClick={() => setIsColor(color.hex)}
+            onClick={() => setIsColor(color)}
             title={color.name}
           />
         ))}
@@ -26,5 +34,6 @@ const ColorFilter: React.FC<ColorFilterProps> = ({
     </div>
   );
 };
+
 
 export default ColorFilter;
