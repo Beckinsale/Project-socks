@@ -118,10 +118,10 @@ const Sock: ({
         {image && (
           <image
             href={imagePath}
-            x="174"  
+            x="178"  
             y="80"
-            width="40"
-            height="40"
+            width="32"
+            height="32"
             style={{ filter: 'drop-shadow(2px 4px 6px rgba(0,0,0,0.2))' }}
           />
         )}
@@ -130,7 +130,7 @@ const Sock: ({
           d="M234.5 240C234.5 280 221.167 313.333 194.5 340L179.5 325C199.5 305 209.5 276.667 209.5 240H234.5Z"
           fill="black"
           fillOpacity="0.2"
-          stroke="white"
+          stroke={color === '#000000' ? "white" : 'none'}
           strokeOpacity="0.1"
           strokeWidth="2"
         />
@@ -138,7 +138,7 @@ const Sock: ({
           d="M124.5 400C97.8333 423.333 74.5 423.333 54.5 400C44.5 373.333 54.5 346.667 84.5 320L99.5 340C76.1667 360 84.5 380 124.5 400Z"
           fill="black"
           fillOpacity="0.2"
-          stroke="white"
+          stroke={color === '#000000' ? "white" : 'none'}
           strokeOpacity="0.1"
           strokeWidth="2"
         />
@@ -146,7 +146,7 @@ const Sock: ({
           d="M154.5 30H234.5V70H154.5V30Z"
           fill="black"
           fillOpacity="0.2"
-          stroke="white" 
+          stroke={color === '#000000' ? "white" : 'none'}
           strokeOpacity="0.1"
           strokeWidth="2"
         />
