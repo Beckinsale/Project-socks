@@ -118,8 +118,8 @@ const Sock: ({
         {image && (
           <image
             href={imagePath}
-            x="169"  
-            y="70"
+            x="174"  
+            y="80"
             width="40"
             height="40"
             style={{ filter: 'drop-shadow(2px 4px 6px rgba(0,0,0,0.2))' }}
