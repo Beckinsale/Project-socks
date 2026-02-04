@@ -169,6 +169,38 @@ export default function ConstructorSocks() {
     }
   };
 
+  const increaseQuantity = async (): Promise<void> => {
+    setIsLoading(true);
+    try {
+      await $api.post("/cart/action", {
+        action: "increase",
+      });
+
+      setQuantity(quantity + 1);
+    } catch (error) {
+      console.error("Ошибка:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const decreaseQuantity = async (): Promise<void> => {
+    setIsLoading(true);
+    try {
+      await $api.post("/cart/action", {
+        action: "decrease",
+      });
+
+      if (quantity > 0) {
+        setQuantity(quantity - 1);
+      }
+    } catch (error) {
+      console.error("Ошибка:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     let calculatedPrice = 900;
     if (isPattern) calculatedPrice += 100;
@@ -201,6 +233,19 @@ export default function ConstructorSocks() {
               <button onClick={addToCart} disabled={isLoading}>
                 В корзину
               </button>
+
+              <div style={{ display: "flex", gap: "10px", marginTop: "10px" }}>
+                <button
+                  onClick={decreaseQuantity}
+                  disabled={isLoading || quantity === 0}
+                >
+                  -
+                </button>
+                <span>Количество: {quantity}</span>
+                <button onClick={increaseQuantity} disabled={isLoading}>
+                  +
+                </button>
+              </div>
 
               <button
                 onClick={addToFavorites}
