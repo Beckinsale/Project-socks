@@ -11,8 +11,8 @@ module.exports = (sequelize, DataTypes) => {
   }
   Patterns.init(
     {
+      name: DataTypes.STRING,
       filename: DataTypes.STRING,
-      value: DataTypes.STRING,
     },
     {
       sequelize,
