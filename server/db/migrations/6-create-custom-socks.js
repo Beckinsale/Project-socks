@@ -21,7 +21,6 @@ module.exports = {
         type: Sequelize.DECIMAL(10, 2),
       },
       quantity: {
-        allowNull: false,
         type: Sequelize.INTEGER,
       },
       colorId: {

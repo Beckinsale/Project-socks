@@ -14,7 +14,7 @@ async function loadCartItem(req, res, next) {
 
     if (!cartItem) {
       return res.status(404).json({
-        error: 'Товар не найден в корзине',
+        error: 'Носок не найден в корзине',
       });
     }
 
@@ -22,7 +22,7 @@ async function loadCartItem(req, res, next) {
     next();
   } catch (err) {
     console.error(`error ${req.method} ${req.path} `, err);
-    res.status(500).json({ error: 'Товары в корзине не найдены' });
+    res.status(500).json({ error: 'Ошибка поиска носка в корзине' });
   }
 }
 

@@ -1,35 +1,26 @@
-function validateNumbers(numbers = []) {
-  return (req, res, next) => {
-    for (const el of numbers) {      
-      if (el === 'productId' && isNaN(+req.params.id || +req.body.productId)) {
-        return res.status(400).json({
-          error: 'Id товара должно быть положительным числом',
-        });
-      }
+const validationRules = {
+  colorId: { min: 1, label: 'Id цвета' },
+  patternId: { min: 1, label: 'Id узора' },
+  pictureId: { min: 1, label: 'Id картинки' },
+  price: { min: 0, label: 'Цена' },
+  quantity: { min: 1, label: 'Количество' },
+};
 
-      if (el === 'price' && (isNaN(+req.body.price) || +req.body.price < 0)) {
-        return res.status(400).json({
-          error: 'Цена должна быть неотрицательным числом',
-        });
-      }
+function validateNumbers(req, res, next) {
+  for (const [key, value] of Object.entries(req.body)) {
+    if (validationRules[key]) {
+      const rule = validationRules[key];
+      const numberValue = +value;
 
-      if (el === 'stock' && (isNaN(+req.body.stock) || +req.body.stock < 0)) {
+      if (isNaN(numberValue) || numberValue < rule.min) {
         return res.status(400).json({
-          error: 'Остаток должен быть неотрицательным числом',
-        });
-      }
-
-      if (
-        el === 'quantity' &&
-        (isNaN(+req.body.quantity) || +req.body.quantity < 0)
-      ) {
-        return res.status(400).json({
-          error: 'Количество должно быть неотрицательным числом',
+          error: `${rule.label} должно быть числом не меньше ${rule.min}`,
         });
       }
     }
-    next();
-  };
+  }
+
+  next();
 }
 
 module.exports = validateNumbers;
