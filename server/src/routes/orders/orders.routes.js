@@ -133,8 +133,10 @@ router.put(
 
         return res.json({
           message: 'Количество увеличено',
-          quantity: sock.quantity,
-          cartTotal: cart.totalPrice,
+          data: {
+            sock,
+            cart,
+          },
         });
       }
 
@@ -148,8 +150,10 @@ router.put(
 
           return res.json({
             message: 'Количество уменьшено',
-            quantity: sock.quantity,
-            cartTotal: cart.totalPrice,
+            data: {
+              sock,
+              cart,
+            },
           });
         } else {
           await sock.destroy();
@@ -159,8 +163,7 @@ router.put(
 
           return res.json({
             message: 'Товар удален из корзины',
-            quantity: 0,
-            cartTotal: cart.totalPrice,
+            data: cart,
           });
         }
       }
@@ -193,7 +196,7 @@ router.delete(
 
       res.status(200).json({
         message: 'Носок удален',
-        cart,
+        data: cart,
       });
     } catch (err) {
       console.error(`error ${req.method} ${req.path} `, err);
