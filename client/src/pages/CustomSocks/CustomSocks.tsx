@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import $api from "../../../saxios.instance.ts";
+import $api from "../../../shared/axios.instance.ts";
 import { UserType } from "../../types/auth.ts";
 import { Color, Pattern, Picture, Data, CustomSock } from "../../types/sock.ts";
 
@@ -11,6 +11,7 @@ export default function ConstructorSocks() {
   const [data, setData] = useState<Data | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isFavorite, setIsFavorite] = useState<boolean>(false);
+  const [quantity, setQuantity] = useState<number>(0);
   const [customSockId, setCustomSockId] = useState<number | null>(null);
 
   const [sockName, setSockName] = useState<string>("Кастомный носок");
@@ -23,9 +24,9 @@ export default function ConstructorSocks() {
     const allData = async (): Promise<void> => {
       try {
         const [colors, patterns, pictures] = await Promise.all([
-          $api.get("/colors"),
-          $api.get("/pattern"),
-          $api.get("/picture"),
+          $api.get<{ data: Color[] }>("/colors"),
+          $api.get<{ data: Pattern[] }>("/pattern"),
+          $api.get<{ data: Picture[] }>("/picture"),
         ]);
 
         setData({
@@ -130,10 +131,33 @@ export default function ConstructorSocks() {
       });
 
       if (response.status === 201 || response.status === 200) {
-        alert("Добавлено в корзину!");
+        setQuantity(quantity + 1);
       }
     } catch (error: any) {
       console.error("Ошибка добавления в корзину: ", error);
+      if (error.response?.status === 404) {
+        navigate("/404", { replace: true });
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const delToCart = async (): Promise<void> => {
+    setIsLoading(true);
+    try {
+      const sockId = customSockId;
+
+      if (!quantity || !sockId) {
+        return setIsLoading(false);
+      }
+
+      const response = await $api.delete(`/cart/iteam/${sockId}`);
+      if (response.status === 204 || response.status === 200) {
+        setQuantity(quantity - 1);
+      }
+    } catch (error) {
+      console.error("Ошибка удалени из корзины: ", error);
       if (error.response?.status === 404) {
         navigate("/404", { replace: true });
       }
