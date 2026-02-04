@@ -37,36 +37,25 @@ export default function Main() {
           <p
             style={{ fontSize: "14px", color: "#6b7280", marginBottom: "30px" }}
           >
-            Уникальный конструктор носков от фабрики Соукэ. Выбирай цвет, узор
-            и картинку. Будь ярким, будь собой!
+            Уникальный конструктор носков от фабрики Соукэ. Выбирай цвет, узор и
+            картинку. Будь ярким, будь собой!
           </p>
           <div style={{ display: "flex", gap: "16px" }}>
-            <button
-              style={{
-                background: "#6366f1",
-                color: "white",
-                border: "2px solid #6366f1",
-                padding: "14px 32px",
-                fontSize: "16px",
-                borderRadius: "8px",
-                cursor: "pointer",
-              }}
-            >
-              Создать носки
-            </button>
-            <button
-              style={{
-                background: "transparent",
-                color: "#6366f1",
-                border: "2px solid #6366f1",
-                padding: "14px 32px",
-                fontSize: "16px",
-                borderRadius: "8px",
-                cursor: "pointer",
-              }}
-            >
-              Войти
-            </button>
+            <Link to="/create">
+              <button
+                style={{
+                  background: "#6366f1",
+                  color: "white",
+                  border: "2px solid #6366f1",
+                  padding: "14px 32px",
+                  fontSize: "16px",
+                  borderRadius: "8px",
+                  cursor: "pointer",
+                }}
+              >
+                Создать носки
+              </button>
+            </Link>
           </div>
         </div>
 
@@ -96,7 +85,13 @@ export default function Main() {
         </div>
       </div>
 
-      <div style={{ textAlign: "center", background: "#36373aff",  borderRadius: "30px",  }}>
+      <div
+        style={{
+          textAlign: "center",
+          background: "#36373aff",
+          borderRadius: "30px",
+        }}
+      >
         <p
           style={{
             color: "#6366f1",
@@ -118,7 +113,7 @@ export default function Main() {
             gridTemplateColumns: "repeat(3, 1fr)",
           }}
         >
-          <div >
+          <div>
             <h5
               style={{
                 fontSize: "20px",
@@ -134,7 +129,7 @@ export default function Main() {
             </p>
           </div>
 
-          <div >
+          <div>
             <h5
               style={{
                 fontSize: "20px",
@@ -150,7 +145,7 @@ export default function Main() {
             </p>
           </div>
 
-          <div >
+          <div>
             <h5
               style={{
                 fontSize: "20px",
