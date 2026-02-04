@@ -5,12 +5,10 @@ const verifyAccessToken = require('../../../middleware/verifyAccessToken');
 const loadCart = require('../../../middleware/loadCart');
 const loadCartItem = require('../../../middleware/loadCartItem');
 const validateNumbers = require('../../../middleware/validateNumbers');
-const checkRole = require('../../../middleware/checkRole');
 
 router.get(
   '/',
   verifyAccessToken,
-  checkRole('buyer'),
   loadCart,
   async (_, res) => {
     const cart = res.locals.cart;
@@ -32,7 +30,6 @@ router.get(
 router.post(
   '/items',
   verifyAccessToken,
-  checkRole('buyer'),
   validateNumbers(['productId', 'quantity']),
   async (req, res) => {
     const { user } = res.locals;
@@ -92,7 +89,6 @@ router.post(
 router.put(
   '/items/:id',
   verifyAccessToken,
-  checkRole('buyer'),
   loadCart,
   loadCartItem,
   validateNumbers(['productId', 'quantity']),
@@ -121,7 +117,6 @@ router.put(
 router.delete(
   '/items/:id',
   verifyAccessToken,
-  checkRole('buyer'),
   loadCart,
   loadCartItem,
   async (req, res) => {

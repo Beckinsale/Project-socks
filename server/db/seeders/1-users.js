@@ -24,6 +24,7 @@ module.exports = {
       return {
         username,
         email,
+        refToken: null,
         password: hash,
         createdAt: new Date(),
         updatedAt: new Date(),

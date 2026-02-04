@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Dispatch, SetStateAction, useState } from 'react';
 import { UserType } from '@/types/auth';
 import { Link, useNavigate } from 'react-router-dom';
 import {
@@ -27,7 +27,7 @@ import {
 
 interface HeaderProps {
   user: UserType | null;
-  setUser: React.Dispatch<React.SetStateAction<UserType | null>>;
+  setUser: Dispatch<SetStateAction<UserType | null>>;
 }
 
 export default function Header({ user, setUser }: HeaderProps) {
