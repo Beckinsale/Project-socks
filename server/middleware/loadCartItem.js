@@ -5,20 +5,20 @@ async function loadCartItem(req, res, next) {
   const cart = res.locals.cart;
 
   try {
-    const cartItem = await CustomSocks.findOne({
+    const sock = await CustomSocks.findOne({
       where: {
         id: customSockId,
         orderId: cart.id,
       },
     });
 
-    if (!cartItem) {
+    if (!sock) {
       return res.status(404).json({
         error: 'Носок не найден в корзине',
       });
     }
 
-    res.locals.cartItem = cartItem;
+    res.locals.sock = sock;
     next();
   } catch (err) {
     console.error(`error ${req.method} ${req.path} `, err);
