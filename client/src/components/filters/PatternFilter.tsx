@@ -1,19 +1,9 @@
 import React from "react";
-
-interface Pattern {
-  id: number;
-  name: string;
-  path: string;
-}
-
-interface PatternFilterProps {
-  pattern: string;
-  setPattern: (pattern: string) => void;
-  patterns: Pattern[];
-}
+import {PatternFilterProps} from '../../types/sock'
 
 const PatternFilter: React.FC<PatternFilterProps> = ({
-  setPattern,
+  isPattern,
+  setisPattern,
   patterns,
 }) => {
   if (!patterns || patterns.length === 0) {

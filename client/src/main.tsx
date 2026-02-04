@@ -3,11 +3,12 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import './index.css';
 import Layout from './common/Layout.js';
 import ProtectedRouter from './common/ProtectedRouter.js';
+
 import {
   Main,
   Profile,
   ProductDetail,
-  ProductCreate,
+  CustomSocks,
   Register,
   Login,
   Error,
@@ -33,11 +34,9 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: '/products/create',
+        path: '/create',
         element: (
-          <ProtectedRouter>
-            <ProductCreate />
-          </ProtectedRouter>
+            <CustomSocks />
         ),
       },
       {

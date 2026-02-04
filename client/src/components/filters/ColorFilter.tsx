@@ -1,16 +1,7 @@
-interface Color {
-  id: number;
-  hex: string;
-  name: string;
-}
-
-interface ColorFilterProps {
-  isColor: string;
-  setIsColor: (color: string) => void;
-  colors: Color[];
-}
+import {ColorFilterProps} from '../../types/sock'
 
 const ColorFilter: React.FC<ColorFilterProps> = ({
+  isColor,
   setIsColor,
   colors,
 }) => {
