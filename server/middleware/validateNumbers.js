@@ -9,6 +9,8 @@ const validationRules = {
 function validateNumbers(req, res, next) {
   for (const [key, value] of Object.entries(req.body)) {
     if (validationRules[key]) {
+      if (value === null || value === undefined) continue;
+
       const rule = validationRules[key];
       const numberValue = +value;
 
