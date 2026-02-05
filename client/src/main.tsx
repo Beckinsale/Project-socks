@@ -1,8 +1,8 @@
-import { createRoot } from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import "./index.css";
-import Layout from "./common/Layout.js";
-import ProtectedRouter from "./common/ProtectedRouter.js";
+import { createRoot } from 'react-dom/client';
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import './index.css';
+import Layout from './common/Layout.js';
+import ProtectedRouter from './common/ProtectedRouter.js';
 
 import {
   Main,
@@ -15,36 +15,36 @@ import {
   Login,
   Error,
   Page404,
-} from "./pages/index.js";
+} from './pages/index.js';
 
 const router = createBrowserRouter([
   {
-    path: "/",
+    path: '/',
     element: <Layout />,
     errorElement: <Error />,
     children: [
       {
-        path: "/",
+        path: '/',
         element: <Main />,
       },
       {
-        path: "/create",
+        path: '/create',
         element: <CustomSocks />,
       },
       {
-        path: "/create/:id",
+        path: '/create/:id',
         element: <DetailSock />,
       },
       {
-        path: "/register",
+        path: '/register',
         element: <Register />,
       },
       {
-        path: "/login",
+        path: '/login',
         element: <Login />,
       },
       {
-        path: "/profile",
+        path: '/profile',
         element: (
           <ProtectedRouter>
             <Profile />
@@ -52,7 +52,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "/favorites",
+        path: '/favorites',
         element: (
           <ProtectedRouter>
             <Favorite />
@@ -60,7 +60,7 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "/cart",
+        path: '/cart',
         element: (
           <ProtectedRouter>
             <Cart />
@@ -68,13 +68,18 @@ const router = createBrowserRouter([
         ),
       },
       {
-        path: "*",
+        path: '*',
         element: <Page404 />,
       },
     ],
   },
 ]);
 
-createRoot(document.getElementById("root")).render(
-  <RouterProvider router={router} />,
-);
+const container = document.getElementById('root');
+
+if (container) {
+  const root = createRoot(container);
+  root.render(<RouterProvider router={router} />);
+} else {
+  console.error('Root не найден');
+}

@@ -1,8 +1,12 @@
 export interface AddToCartButtonProps {
-  sockId: number | null;
+  sockId?: number | null;
+  name?: string;
+  price: number;
+  colorId?: number | null;
+  patternId?: number | null;
+  pictureId?: number | null;
   initialQuantity?: number;
   onQuantityChange?: (newQuantity: number) => void;
-  price: number;
   onCreateSock?: () => Promise<number | null>;
   className?: string;
   children?: React.ReactNode;

@@ -11,12 +11,12 @@ router.get('/', verifyAccessToken, async (req, res) => {
 
   try {
     const orders = await Orders.findAll({
-      where: { userId, status: 'paid' },
+      where: { userId },
       order: [['createdAt', 'DESC']],
       include: [
         {
           association: 'customSocks',
-          attributes: ['id', 'price', 'quantity'],
+          attributes: ['id', 'price', 'quantity', 'colorId', 'patternId', 'pictureId'],
           include: [
             {
               association: 'pattern',
@@ -79,7 +79,7 @@ router.post(
     const { name, price, quantity, colorId, patternId, pictureId } = req.body;
     const cart = res.locals.cart;
 
-    if (!(name && price && quantity && colorId && patternId && pictureId)) {
+    if (!(name && price && quantity && colorId)) {
       console.error('Не заполнены обязательные поля');
 
       return res.status(400).json({
@@ -100,7 +100,13 @@ router.post(
       });
 
       await cart.increment('totalPrice', { by: price });
-      await cart.reload();
+      await cart.reload({
+        include: [
+          {
+            association: 'customSocks',
+          },
+        ],
+      });
 
       res.status(201).json({
         message: 'Носок добавлен в корзину',

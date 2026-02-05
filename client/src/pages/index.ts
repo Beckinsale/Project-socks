@@ -5,7 +5,7 @@ export { default as Register } from './Register/Register';
 
 export { default as Profile } from './Profile/Profile';
 export { default as DetailSock } from './DetailSock/DetailSock';
-export { default as Favorite } from './Favorite/Favorite';
+export { default as Favorite } from './Favorites/Favorites';
 export { default as Cart } from './Cart/Cart';
 
 export { default as Error } from './Error/Error'

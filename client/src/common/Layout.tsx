@@ -42,17 +42,10 @@ export default function Layout() {
       sx={{ width: '100%', height: '100vh', margin: '0 auto' }}
     >
       <Header user={user} setUser={setUser} />
-      <Stack
-        alignItems="center"
-        sx={{ flexGrow: 1, padding: '0 32px', maxWidth: '1280px' }}
-      >
+      <div className="container flex justify-center w-full px-4 mx-auto max-w-7xl grow md:px-14">
         <Outlet context={{ user, setUser }} />
-      </Stack>
-      <Toaster
-        duration={1500}
-        visibleToasts={1}
-        position="bottom-right"
-      />
+      </div>
+      <Toaster duration={1500} visibleToasts={1} position="bottom-right" />
     </Stack>
   );
 }

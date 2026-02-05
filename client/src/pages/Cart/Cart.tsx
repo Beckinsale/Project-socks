@@ -2,14 +2,13 @@ import { Box, Stack, Typography, Grid, CircularProgress } from '@mui/material';
 import { useEffect, useState } from 'react';
 import $api from '../../../shared/axios.instance';
 import { Link, useOutletContext } from 'react-router-dom';
-import Product from '../../components/Product/Product';
 
 export default function Cart() {
   const [isLoading, setIsLoading] = useState(true);
   const [products, setProducts] = useState([]);
   const [sumCart, setSumCart] = useState(null);
   const { user } = useOutletContext();
-
+  
   useEffect(() => {
     if (user.role === 'seller') {
       $api('/user/products')
@@ -35,23 +34,7 @@ export default function Cart() {
         })
         .finally(() => setIsLoading(false));
     }
-  }, [user.role]);
-
-  const removeProductHandler = async (id) => {
-    const response = await $api.delete(`/products/${id}`);
-
-    if (response.status === 204) {
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-    }
-  };
-
-  const removeProductCartHandler = async (id) => {
-    const response = await $api.delete(`/cart/items/${id}`);
-
-    if (response.status === 204) {
-      setProducts((prev) => prev.filter((p) => p.id !== id));
-    }
-  };
+  }, [user.role]);  
 
   if (isLoading) {
     return (
@@ -92,21 +75,7 @@ export default function Cart() {
               alignItems: 'flex-end',
               width: '100%',
             }}
-          >
-            {products.map((product) => {
-              return (
-                <Grid key={product.id} size={{ xs: 12, sm: 6, lg: 4 }}>
-                  <Product
-                    product={product}
-                    removeProduct={
-                      user.role === 'seller'
-                        ? removeProductHandler
-                        : removeProductCartHandler
-                    }
-                  />
-                </Grid>
-              );
-            })}
+          >            
           </Grid>
           {user.role === 'buyer' && (
             <Stack sx={{ mt: 10 }}>Общая сумма корзины: {sumCart}</Stack>
