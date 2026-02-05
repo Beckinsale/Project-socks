@@ -51,7 +51,7 @@ module.exports = {
         type: Sequelize.INTEGER,
       },
       orderId: {
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'Orders',
           key: 'id',

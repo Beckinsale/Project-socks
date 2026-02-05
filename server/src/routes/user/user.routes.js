@@ -66,8 +66,7 @@ router.post('/register', async (req, res) => {
     const sendUser = user.toJSON();
     const { accessToken, refreshToken } = createToken({ user: sendUser });
 
-    user.refToken = refreshToken;
-    await user.save();
+    await user.update({ refToken: refreshToken });
 
     res.cookie('refreshToken', refreshToken, cookieConfig).json({
       message: 'Регистрация успешна',
@@ -108,8 +107,7 @@ router.post('/login', async (req, res) => {
     const sendUser = user.toJSON();
     const { accessToken, refreshToken } = createToken({ user: sendUser });
 
-    user.refToken = refreshToken;
-    await user.save();
+    await user.update({ refToken: refreshToken });
 
     res
       .status(200)

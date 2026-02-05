@@ -156,7 +156,11 @@ router.put(
             },
           });
         } else {
-          await sock.destroy();
+          if (sock.favorites && sock.favorites.length > 0) {            
+            await sock.update({ orderId: null });
+          } else {
+            await sock.destroy();
+          }
           await cart.decrement('totalPrice', { by: sock.price });
 
           await cart.reload();
@@ -190,7 +194,11 @@ router.delete(
 
     try {
       const newPrice = price * quantity;
-      await sock.destroy();
+      if (sock.favorites && sock.favorites.length > 0) {
+        await sock.update({ orderId: null });
+      } else {
+        await sock.destroy();
+      }
       await cart.decrement('totalPrice', { by: newPrice });
       await cart.reload();
 
