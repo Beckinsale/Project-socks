@@ -5,9 +5,10 @@ import $api, { setAccessToken } from '../../shared/axios.instance';
 import { useState } from 'react';
 import { Stack, CircularProgress } from '@mui/material';
 import { Toaster } from '@/components/ui/sonner';
+import { UserType } from '../types/auth';
 
 export default function Layout() {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState<UserType | null>(null);
   const [isloading, setIsLoading] = useState(true);
 
   useEffect(() => {
@@ -47,7 +48,11 @@ export default function Layout() {
       >
         <Outlet context={{ user, setUser }} />
       </Stack>
-      <Toaster />
+      <Toaster
+        duration={1500}
+        visibleToasts={1}
+        position="bottom-right"
+      />
     </Stack>
   );
 }
