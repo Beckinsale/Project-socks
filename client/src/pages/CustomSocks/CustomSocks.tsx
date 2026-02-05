@@ -72,8 +72,18 @@ export default function ConstructorSocks() {
         quantity: 1,
       };
 
-      const response = await $api.post('/customSocks', payload);
+      const response = await $api.post('/orders/cart', payload);
       if (response.status === 201 || response.status === 200) {
+        const socksRes = await $api.get('/socks');
+        if (socksRes.data.data && socksRes.data.data.length > 0) {
+          const newSock = socksRes.data.data.find(
+            (sock: any) =>
+              sock.colorId === selectedColor.id &&
+              sock.patternId === selectedPattern?.id &&
+              sock.pictureId === selectedPicture?.id,
+          );
+          return newSock?.id || socksRes.data.data[0].id;
+        }
         const newId = response.data.data.id;
         setCustomSockId(newId);
         return newId;
@@ -92,7 +102,7 @@ export default function ConstructorSocks() {
     try {
       let sockId = await createCustomSock();
       if (sockId) {
-        await $api.post('/favorites/items', { customSocksId: sockId });
+        await $api.post('/favorites', { id: sockId });
         setIsFavorite(true);
         toast.success('Добавлено в избранное');
       }
@@ -227,6 +237,7 @@ export default function ConstructorSocks() {
             </div>
             <div className="flex flex-col items-center w-full gap-4 pt-6 mt-auto sm:flex-row">
               <AddToCartButton
+                key={`${selectedColor?.id}-${selectedPattern?.id}-${selectedPicture?.id}`}
                 sockId={customSockId}
                 initialQuantity={quantity}
                 onQuantityChange={setQuantity}

@@ -51,3 +51,39 @@ export interface PictureFilterProps {
   setisPicture: (picture: Picture | null) => void;
   pictures: Picture[];
 }
+
+export interface AddToCartButtonProps {
+  sockId: number | null;
+  initialQuantity?: number;
+  onQuantityChange?: (newQuantity: number) => void;
+  price: number;
+  onCreateSock?: () => Promise<number | null>;
+}
+
+export interface FavoriteItem {
+  id: number;
+  customSockId: number;
+  customSock: {
+    id: number;
+    name: string;
+    price: string;
+    quantity: number;
+    colorId: number;
+    patternId: number | null;
+    pictureId: number | null;
+    color: {
+      name: string;
+      code: string;
+    };
+    pattern: {
+      name: string;
+      filename: string;
+    } | null;
+    picture: {
+      name: string;
+      filename: string | null;
+    } | null;
+  };
+}
+
+export interface ProfilePage {}

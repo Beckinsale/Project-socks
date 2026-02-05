@@ -69,7 +69,6 @@ export default function Header({ user, setUser }: HeaderProps) {
         <div className="items-center hidden gap-2 md:flex">
           {user ? (
             <>
-              {/* feature/13-04 - значок избранного */}
               <Button
                 variant="ghost"
                 size="icon"
