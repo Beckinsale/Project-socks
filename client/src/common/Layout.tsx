@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import $api, { setAccessToken } from '../../shared/axios.instance';
 import { useState } from 'react';
 import { Stack, CircularProgress } from '@mui/material';
+import { Toaster } from '@/components/ui/sonner';
 
 export default function Layout() {
   const [user, setUser] = useState(null);
@@ -34,11 +35,19 @@ export default function Layout() {
   }
 
   return (
-    <Stack flexDirection="column" sx={{ width: '100%' }}>
+    <Stack
+      flexDirection="column"
+      alignItems="center"
+      sx={{ width: '100%', height: '100vh', margin: '0 auto' }}
+    >
       <Header user={user} setUser={setUser} />
-      <Stack sx={{ flexGrow: 1, padding: '0 32px' }}>
+      <Stack
+        alignItems="center"
+        sx={{ flexGrow: 1, padding: '0 32px', maxWidth: '1280px' }}
+      >
         <Outlet context={{ user, setUser }} />
       </Stack>
+      <Toaster />
     </Stack>
   );
 }

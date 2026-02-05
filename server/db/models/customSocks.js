@@ -37,7 +37,10 @@ module.exports = (sequelize, DataTypes) => {
       colorId: DataTypes.INTEGER,
       patternId: DataTypes.INTEGER,
       pictureId: DataTypes.INTEGER,
-      orderId: DataTypes.INTEGER,
+      orderId: {
+        type: DataTypes.INTEGER,
+        allowNull: true,
+      },
     },
     {
       sequelize,

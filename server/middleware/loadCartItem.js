@@ -10,6 +10,7 @@ async function loadCartItem(req, res, next) {
         id: customSockId,
         orderId: cart.id,
       },
+      include: ['favorites'],
     });
 
     if (!sock) {
