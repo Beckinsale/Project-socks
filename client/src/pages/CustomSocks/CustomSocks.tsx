@@ -1,19 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import { useNavigate, useOutletContext } from 'react-router-dom';
-import { Heart, Loader2, ShoppingCart, Share2, Ban, Check } from 'lucide-react';
-import { toast } from 'sonner';
-import $api from '../../../shared/axios.instance.ts';
-import { UserType } from '../../types/auth.ts';
-import { Color, Pattern, Picture, Data, CustomSock } from '../../types/sock.ts';
-import Sock from '../../components/customSock/Sock.tsx';
-<<<<<<< HEAD
-import ColorFilter from '../../components/filters/ColorFilter.tsx';
-import PatternFilter from '../../components/filters/PatternFilter.tsx';
-import PictureFilter from '../../components/filters/PictureFilter.tsx';
-=======
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
->>>>>>> dev
+import React, { useEffect, useState } from "react";
+import { useNavigate, useOutletContext } from "react-router-dom";
+import { Heart, Loader2, ShoppingCart, Share2, Ban, Check } from "lucide-react";
+import { toast } from "sonner";
+import $api from "../../../shared/axios.instance.ts";
+import { UserType } from "../../types/auth.ts";
+import { Color, Pattern, Picture, Data, CustomSock } from "../../types/sock.ts";
+import Sock from "../../components/customSock/Sock.tsx";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export default function ConstructorSocks() {
   const { user } = useOutletContext<UserType | null>();
@@ -23,18 +17,7 @@ export default function ConstructorSocks() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isFavorite, setIsFavorite] = useState<boolean>(false);
   const [isFavoriteLoading, setIsFavoriteLoading] = useState<boolean>(false);
-  const [sockName, setSockName] = useState<string>('Кастомный носок');
-<<<<<<< HEAD
-  const [price, setPrice] = useState<number>(900);
-  const [quantity, setQuantity] = useState<number>(0);
-
-  const [isColor, setIsColor] = useState<Color | null>(null);
-  const [isPattern, setisPattern] = useState<Pattern | null>(null);
-  const [isPicture, setisPicture] = useState<Picture | null>(null);
-
-  useEffect(() => {
-    const allData = async (): Promise<void> => {
-=======
+  const [sockName, setSockName] = useState<string>("Кастомный носок");
   const [price, setPrice] = useState<number>(990);
   const [selectedColor, setSelectedColor] = useState<Color | null>(null);
   const [selectedPattern, setSelectedPattern] = useState<Pattern | null>(null);
@@ -42,9 +25,8 @@ export default function ConstructorSocks() {
 
   useEffect(() => {
     const getData = async () => {
->>>>>>> dev
       try {
-        const response = await $api.get<{ data: Data }>('/resources');
+        const response = await $api.get<{ data: Data }>("/resources");
         const { colors, patterns, pictures } = response.data.data;
 
         setData({ colors, patterns, pictures });
@@ -53,27 +35,21 @@ export default function ConstructorSocks() {
         if (patterns.length > 0) setSelectedPattern(patterns[0]);
         if (pictures.length > 0) setSelectedPicture(pictures[0]);
       } catch (error: any) {
-        console.error('Ошибка:', error);
-        toast.error('Не удалось загрузить данные конструктора');
+        console.error("Ошибка:", error);
+        toast.error("Не удалось загрузить данные конструктора");
       } finally {
         setIsLoading(false);
       }
     };
-<<<<<<< HEAD
-
-    allData();
-  }, [navigate]);
-=======
     getData();
   }, []);
 
   useEffect(() => {
     let base = 990;
-    if (selectedPattern) base += 100;
-    if (selectedPicture) base += 150;
+    selectedPattern !== data?.patterns[0] ? (base += 100) : base;
+    selectedPicture !== data?.pictures[0] ? (base += 150) : base;
     setPrice(base);
   }, [selectedPattern, selectedPicture]);
->>>>>>> dev
 
   const createCustomSock = async (): Promise<number | null> => {
     if (!selectedColor) return null;
@@ -88,21 +64,21 @@ export default function ConstructorSocks() {
         quantity: 1,
       };
 
-      const response = await $api.post('/customSocks', payload);
+      const response = await $api.post("/customSocks", payload);
       if (response.status === 201 || response.status === 200) {
         return response.data.data.id;
       }
     } catch (error) {
       console.error(error);
-      toast.error('Ошибка сохранения носка');
+      toast.error("Ошибка сохранения носка");
     }
     return null;
   };
 
   const addToCart = async () => {
     if (!user) {
-      toast.error('Войдите в систему', {
-        description: 'Чтобы добавить товар в корзину',
+      toast.error("Войдите в систему", {
+        description: "Чтобы добавить товар в корзину",
       });
       return;
     }
@@ -110,109 +86,41 @@ export default function ConstructorSocks() {
     toast.promise(
       async () => {
         let sockId = await createCustomSock();
-        if (!sockId) throw new Error('Не удалось создать носок');
-        await $api.post('/orders', {
+        if (!sockId) throw new Error("Не удалось создать носок");
+        await $api.post("/orders", {
           customSocksId: sockId,
           totalPrice: price,
-          status: 'pending',
+          status: "pending",
         });
       },
       {
-        loading: 'Добавляем в корзину...',
-        success: 'Товар добавлен в корзину!',
-        error: 'Ошибка при добавлении',
+        loading: "Добавляем в корзину...",
+        success: "Товар добавлен в корзину!",
+        error: "Ошибка при добавлении",
       },
     );
   };
 
   const toggleFavorite = async () => {
-    if (!user) return toast.error('Нужна авторизация');
+    if (!user) return toast.error("Нужна авторизация");
 
     setIsFavoriteLoading(true);
     try {
       let sockId = await createCustomSock();
       if (sockId) {
-        await $api.post('/favorites/items', { customSocksId: sockId });
+        await $api.post("/favorites/items", { customSocksId: sockId });
         setIsFavorite(true);
-        toast.success('Добавлено в избранное');
+        toast.success("Добавлено в избранное");
       }
     } catch (e) {
-      toast.error('Ошибка избранного');
+      toast.error("Ошибка избранного");
     } finally {
       setIsFavoriteLoading(false);
     }
   };
 
-<<<<<<< HEAD
-  const addToCart = async (): Promise<void> => {
-    setIsLoading(true);
-    try {
-      let sockId = customSockId;
-
-      if (!sockId) {
-        sockId = await createCustomSock();
-        if (!sockId) {
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      const response = await $api.post('/orders', {
-        customSocksId: sockId,
-        totalPrice: price,
-        status: 'pending',
-      });
-
-      if (response.status === 201 || response.status === 200) {
-        setQuantity(quantity + 1);
-      }
-    } catch (error: any) {
-      console.error('Ошибка добавления в корзину: ', error);
-      if (error.response?.status === 404) {
-        navigate('/404', { replace: true });
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const delToCart = async (): Promise<void> => {
-    setIsLoading(true);
-    try {
-      const sockId = customSockId;
-
-      if (!quantity || !sockId) {
-        return setIsLoading(false);
-      }
-
-      const response = await $api.delete(`/cart/iteam/${sockId}`);
-      if (response.status === 204 || response.status === 200) {
-        setQuantity(quantity - 1);
-      }
-    } catch (error: any) {
-      console.error('Ошибка удаления из корзины: ', error);
-      if (error.response?.status === 404) {
-        navigate('/404', { replace: true });
-      }
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    let calculatedPrice = 900;
-    if (isPattern) calculatedPrice += 100;
-    if (isPicture) calculatedPrice += 175;
-    setPrice(calculatedPrice);
-  }, [isPattern, isPicture]);
-
-  if (isLoading || !data) {
-    return <div>Загрузка...</div>;
-  }
-=======
   if (isLoading || !data)
     return <div className="p-10 text-center">Загрузка конструктора...</div>;
->>>>>>> dev
 
   return (
     <div className="px-4 py-10 font-sans bg-white">
@@ -255,10 +163,10 @@ export default function ConstructorSocks() {
                       key={color.id}
                       onClick={() => setSelectedColor(color)}
                       className={cn(
-                        'w-12 h-12 rounded-full border-2 transition-all shadow-sm hover:scale-110 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500',
+                        "w-12 h-12 rounded-full border-2 transition-all shadow-sm hover:scale-110 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500",
                         isActive
-                          ? 'border-indigo-600 scale-110 ring-2 ring-indigo-100'
-                          : 'border-transparent',
+                          ? "border-indigo-600 scale-110 ring-2 ring-indigo-100"
+                          : "border-transparent",
                       )}
                       style={{ backgroundColor: color.code }}
                       title={color.name}
@@ -283,10 +191,10 @@ export default function ConstructorSocks() {
                       key={pat.id}
                       onClick={() => setSelectedPattern(pat)}
                       className={cn(
-                        'px-4 py-3 rounded-xl border text-sm font-medium transition-all hover:bg-gray-50 truncate',
+                        "px-4 py-3 rounded-xl border text-sm font-medium transition-all hover:bg-gray-50 truncate",
                         isActive
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600'
-                          : 'border-gray-200 text-slate-600',
+                          ? "border-indigo-600 bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600"
+                          : "border-gray-200 text-slate-600",
                       )}
                     >
                       {pat.name}
@@ -307,10 +215,10 @@ export default function ConstructorSocks() {
                       key={pic.id}
                       onClick={() => setSelectedPicture(pic)}
                       className={cn(
-                        'w-14 h-14 flex items-center justify-center rounded-xl border transition-all hover:bg-gray-50 p-2',
+                        "w-14 h-14 flex items-center justify-center rounded-xl border transition-all hover:bg-gray-50 p-2",
                         isActive
-                          ? 'border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600'
-                          : 'border-gray-200',
+                          ? "border-indigo-600 bg-indigo-50 ring-1 ring-indigo-600"
+                          : "border-gray-200",
                       )}
                       title={pic.name}
                     >
@@ -321,7 +229,7 @@ export default function ConstructorSocks() {
                           className="object-contain w-6 h-6 drop-shadow-sm"
                         />
                       ) : (
-                        <Ban className='text-indigo-500'/>
+                        <Ban className="text-indigo-500" />
                       )}
                     </button>
                   );
@@ -339,8 +247,8 @@ export default function ConstructorSocks() {
                 <Button
                   variant="outline"
                   className={cn(
-                    'h-14 flex-1 sm:w-14 rounded-xl border-gray-200',
-                    isFavorite && 'text-red-500 bg-red-50 border-red-200',
+                    "h-14 flex-1 sm:w-14 rounded-xl border-gray-200",
+                    isFavorite && "text-red-500 bg-red-50 border-red-200",
                   )}
                   onClick={toggleFavorite}
                 >
@@ -348,7 +256,7 @@ export default function ConstructorSocks() {
                     <Loader2 className="animate-spin" />
                   ) : (
                     <Heart
-                      className={cn('w-5 h-5', isFavorite && 'fill-current')}
+                      className={cn("w-5 h-5", isFavorite && "fill-current")}
                     />
                   )}
                   <span className="ml-2 sm:hidden">В избранное</span>
@@ -356,7 +264,7 @@ export default function ConstructorSocks() {
                 <Button
                   variant="outline"
                   className="flex-1 border-gray-200 h-14 sm:w-14 rounded-xl text-slate-600"
-                  onClick={() => toast.success('Ссылка скопирована!')}
+                  onClick={() => toast.success("Ссылка скопирована!")}
                 >
                   <Share2 className="w-5 h-5" />
                   <span className="ml-2 sm:hidden">Поделиться</span>
@@ -364,29 +272,6 @@ export default function ConstructorSocks() {
               </div>
             </div>
           </div>
-<<<<<<< HEAD
-        </div>
-
-        <div>
-          <ColorFilter
-            isColor={isColor}
-            setIsColor={setIsColor}
-            colors={data.colors}
-          />
-
-          <PatternFilter
-            isPattern={isPattern}
-            setisPattern={setisPattern}
-            patterns={data.patterns}
-          />
-
-          <PictureFilter
-            isPicture={isPicture}
-            setisPicture={setisPicture}
-            pictures={data.pictures}
-          />
-=======
->>>>>>> dev
         </div>
       </div>
     </div>
