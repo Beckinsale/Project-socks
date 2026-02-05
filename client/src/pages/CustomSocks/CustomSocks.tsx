@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import $api from '../../../shared/axios.instance.ts';
 import { UserType } from '../../types/auth.ts';
@@ -7,7 +7,6 @@ import Sock from '../../components/customSock/Sock.tsx';
 import ColorFilter from '../../components/filters/ColorFilter.tsx';
 import PatternFilter from '../../components/filters/PatternFilter.tsx';
 import PictureFilter from '../../components/filters/PictureFilter.tsx';
-import AddToCartButton from '@/components/AddToCartButton/AddToCartButton.tsx';
 
 export default function ConstructorSocks() {
   const { user } = useOutletContext<UserType | null>();
@@ -23,11 +22,11 @@ export default function ConstructorSocks() {
   const [quantity, setQuantity] = useState<number>(0);
 
   const [isColor, setIsColor] = useState<Color | null>(null);
-  const [isPattern, setIsPattern] = useState<Pattern | null>(null);
-  const [isPicture, setIsPicture] = useState<Picture | null>(null);
+  const [isPattern, setisPattern] = useState<Pattern | null>(null);
+  const [isPicture, setisPicture] = useState<Picture | null>(null);
 
   useEffect(() => {
-    const getData = async (): Promise<void> => {
+    const allData = async (): Promise<void> => {
       try {
         const response = await $api.get<{
           data: Data;
@@ -50,7 +49,7 @@ export default function ConstructorSocks() {
       }
     };
 
-    getData();
+    allData();
   }, [navigate]);
 
   const createCustomSock = async (): Promise<number | null> => {
@@ -107,6 +106,61 @@ export default function ConstructorSocks() {
       }
     } catch (error: any) {
       console.error('Ошибка добавления в избранное: ', error);
+      if (error.response?.status === 404) {
+        navigate('/404', { replace: true });
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const addToCart = async (): Promise<void> => {
+    setIsLoading(true);
+    try {
+      let sockId = customSockId;
+
+      if (!sockId) {
+        sockId = await createCustomSock();
+        if (!sockId) {
+          setIsLoading(false);
+          return;
+        }
+      }
+
+      const response = await $api.post('/orders', {
+        customSocksId: sockId,
+        totalPrice: price,
+        status: 'pending',
+      });
+
+      if (response.status === 201 || response.status === 200) {
+        setQuantity(quantity + 1);
+      }
+    } catch (error: any) {
+      console.error('Ошибка добавления в корзину: ', error);
+      if (error.response?.status === 404) {
+        navigate('/404', { replace: true });
+      }
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const delToCart = async (): Promise<void> => {
+    setIsLoading(true);
+    try {
+      const sockId = customSockId;
+
+      if (!quantity || !sockId) {
+        return setIsLoading(false);
+      }
+
+      const response = await $api.delete(`/cart/iteam/${sockId}`);
+      if (response.status === 204 || response.status === 200) {
+        setQuantity(quantity - 1);
+      }
+    } catch (error: any) {
+      console.error('Ошибка удаления из корзины: ', error);
       if (error.response?.status === 404) {
         navigate('/404', { replace: true });
       }
@@ -181,13 +235,13 @@ export default function ConstructorSocks() {
 
           <PatternFilter
             isPattern={isPattern}
-            setisPattern={setIsPattern}
+            setisPattern={setisPattern}
             patterns={data.patterns}
           />
 
           <PictureFilter
             isPicture={isPicture}
-            setisPicture={setIsPicture}
+            setisPicture={setisPicture}
             pictures={data.pictures}
           />
         </div>

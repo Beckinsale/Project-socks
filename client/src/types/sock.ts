@@ -64,3 +64,10 @@ export interface AddToCartButtonProps {
   price: number; 
   onCreateSock?: () => Promise<number | null>; 
 }
+
+
+
+
+
+export interface ProfilePage {
+}
