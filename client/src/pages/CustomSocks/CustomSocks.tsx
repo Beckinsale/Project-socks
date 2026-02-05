@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { Heart, Loader2, ShoppingCart, Share2, Ban, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -64,9 +64,17 @@ export default function ConstructorSocks() {
         quantity: 1,
       };
 
-      const response = await $api.post("/customSocks", payload);
+      const response = await $api.post("/orders/cart", payload);
       if (response.status === 201 || response.status === 200) {
-        return response.data.data.id;
+        const socksRes = await $api.get("/socks");
+        if (socksRes.data.data && socksRes.data.data.length > 0) {
+          const newSock = socksRes.data.data.find((sock: any) => 
+            sock.colorId === selectedColor.id &&
+            sock.patternId === selectedPattern?.id &&
+            sock.pictureId === selectedPicture?.id
+          );
+          return newSock?.id || socksRes.data.data[0].id;
+        }
       }
     } catch (error) {
       console.error(error);
@@ -87,11 +95,6 @@ export default function ConstructorSocks() {
       async () => {
         let sockId = await createCustomSock();
         if (!sockId) throw new Error("Не удалось создать носок");
-        await $api.post("/orders", {
-          customSocksId: sockId,
-          totalPrice: price,
-          status: "pending",
-        });
       },
       {
         loading: "Добавляем в корзину...",
@@ -108,7 +111,7 @@ export default function ConstructorSocks() {
     try {
       let sockId = await createCustomSock();
       if (sockId) {
-        await $api.post("/favorites/items", { customSocksId: sockId });
+        await $api.post("/favorites", { id: sockId });
         setIsFavorite(true);
         toast.success("Добавлено в избранное");
       }
@@ -277,3 +280,4 @@ export default function ConstructorSocks() {
     </div>
   );
 }
+
