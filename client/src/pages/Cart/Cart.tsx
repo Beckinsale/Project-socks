@@ -4,6 +4,7 @@ import $api from '../../../shared/axios.instance';
 import { Link, useOutletContext } from 'react-router-dom';
 import Product from '../../components/Product/Product';
 
+
 export default function Cart() {
   const [isLoading, setIsLoading] = useState(true);
   const [products, setProducts] = useState([]);
