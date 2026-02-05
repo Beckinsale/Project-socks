@@ -148,12 +148,14 @@ export default function Favorites() {
                   </div>
                 )}
 
-                {favorite.customSock.picture &&
-                  favorite.customSock.picture.name !== "Нет" && (
-                    <div className="text-sm text-gray-600">
-                      Картинка: {favorite.customSock.picture.name}
-                    </div>
-                  )}
+                {favorite.customSock.picture && (
+                  <div className="text-sm text-gray-600">
+                    Картинка:{" "}
+                    {favorite.customSock.picture.name === "Нет"
+                      ? "Нет"
+                      : favorite.customSock.picture.name}
+                  </div>
+                )}
               </div>
 
               <div className="flex items-center justify-between pt-4 border-t mt-auto">
