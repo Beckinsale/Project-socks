@@ -1,119 +1,155 @@
-import { Box, Stack, Typography, Grid, CircularProgress } from '@mui/material';
-import { useEffect, useState } from 'react';
-import $api from '../../../shared/axios.instance';
-import { Link, useOutletContext } from 'react-router-dom';
-import Product from '../../components/Product/Product';
-
+import { useEffect, useState } from "react";
+import $api from "../../../shared/axios.instance";
+import { Link, useOutletContext } from "react-router-dom";
+import Product from "../../components/Product/Product";
+import Sock from "@/components/customSock/Sock";
 
 export default function Cart() {
   const [isLoading, setIsLoading] = useState(true);
   const [products, setProducts] = useState([]);
-  const [sumCart, setSumCart] = useState(null);
+  const [sumCart, setSumCart] = useState(1000);
   const { user } = useOutletContext();
 
   useEffect(() => {
-    if (user.role === 'seller') {
-      $api('/user/products')
-        .then((response) => {
-          if (response && response.status === 200) {
-            setProducts(response.data.data);
-          }
-        })
-        .catch((err) => {
-          console.error('Ошибка: ', err);
-        })
-        .finally(() => setIsLoading(false));
-    } else {
-      $api('/cart')
-        .then((response) => {
-          if (response && response.status === 200) {
-            setProducts(response.data.data);
-            setSumCart(response.data.sum);
-          }
-        })
-        .catch((err) => {
-          console.error('Ошибка: ', err);
-        })
-        .finally(() => setIsLoading(false));
-    }
-  }, [user.role]);
+    $api("/orders/cart")
+      .then((response) => {
+        if (response && response.status === 200) {
+          setProducts(response.data.data);
+        }
+      })
+      .catch((err) => {
+        console.error("Ошибка: ", err);
+      })
+      .finally(() => setIsLoading(false));
+  }, []);
 
-  const removeProductHandler = async (id) => {
-    const response = await $api.delete(`/products/${id}`);
+  const removeToCart = async (id) => {
+    const response = await $api.delete(`/orders/cart/items/${id}`);
 
     if (response.status === 204) {
       setProducts((prev) => prev.filter((p) => p.id !== id));
     }
   };
 
-  const removeProductCartHandler = async (id) => {
-    const response = await $api.delete(`/cart/items/${id}`);
+  useEffect(()=>{
+    const sum = products.reduce((acc, product) => acc + (product?.price * product?.quantity), 0)
+    setSumCart(sum)
+  },[products])
+
+  const updateToProduct = async (product) => {
+    try {
+      const response = await $api.delete(`/orders/cart/items/${product.id}`);
+
+      if (response.status === 204) {
+        setProducts((prev) => prev.filter((p) => p.id !== product.id));
+      }
+    } catch (error) {
+      console.error("Ошибка: ", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const orderToCart = async () => {
+    const response = await $api.post(`/orders`);
 
     if (response.status === 204) {
-      setProducts((prev) => prev.filter((p) => p.id !== id));
+      setProducts([]);
     }
   };
 
   if (isLoading) {
-    return (
-      <Stack alignItems="center" sx={{ margin: 'auto' }}>
-        <CircularProgress />
-      </Stack>
-    );
+    return <div>Загрузка...</div>;
   }
 
   return (
-    <>
-      <Typography
-        variant="h2"
-        component="h1"
-        sx={{ mt: 10, textAlign: 'center' }}
-      >
-        {user.role === 'seller' ? 'Мои товары' : 'Моя корзина'}
-      </Typography>
-      {user.role === 'seller' && (
-        <Stack alignItems="center" sx={{ justifyContent: 'center', mt: 10 }}>
-          <Box component={Link} to="/products/create">
-            Создать товар
-          </Box>
-        </Stack>
-      )}
-      {products.length === 0 ? (
-        <Box component="h3" sx={{ mt: 20, textAlign: 'center' }}>
-          Товары отсутствуют.
-        </Box>
-      ) : (
-        <Stack flexDirection="column" sx={{ mt: 10 }}>
-          <Grid
-            container
-            columns={12}
-            spacing={6}
-            sx={{
-              justifyContent: 'flex-start',
-              alignItems: 'flex-end',
-              width: '100%',
-            }}
+    <div className="w-[1280px] flex flex-col items-start gap-8 px-8 pt-12">
+      <div className="text-[#101828] font-inter text-[30px] font-extrabold leading-9 tracking-[0.396px] flex-1">
+        Корзина
+      </div>
+
+      <div className="flex flex-col items-start self-stretch rounded-[10px] bg-white shadow-[0_1px_3px_0_rgba(0,0,0,0.10),0_1px_2px_-1px_rgba(0,0,0,0.10)]">
+        {products.map((product) => (
+          <div
+            key={product.id}
+            className="flex items-center self-stretch gap-6 px-6 h-36 shrink-0"
           >
-            {products.map((product) => {
-              return (
-                <Grid key={product.id} size={{ xs: 12, sm: 6, lg: 4 }}>
-                  <Product
-                    product={product}
-                    removeProduct={
-                      user.role === 'seller'
-                        ? removeProductHandler
-                        : removeProductCartHandler
-                    }
-                  />
-                </Grid>
-              );
-            })}
-          </Grid>
-          {user.role === 'buyer' && (
-            <Stack sx={{ mt: 10 }}>Общая сумма корзины: {sumCart}</Stack>
-          )}
-        </Stack>
-      )}
-    </>
+            <div className="flex w-[95px] h-[95px] p-1 px-2 justify-center items-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB]">
+              <div className="flex w-20 h-[94px] justify-center items-center shrink-0">
+                <Sock
+                  color={product?.color?.code}
+                  pattern={product?.pattern?.filename || null}
+                  image={product?.picture?.filename || null}
+                />
+              </div>
+            </div>
+
+            <div className="flex h-[74px] flex-col items-start gap-1 flex-1">
+              <div className="flex items-start justify-between w-full h-6 shrink-0">
+                <p className="flex justify-center items-center text-[#101828] font-inter text-base font-medium leading-6 tracking-[-0.312px]">
+                  Custom Sock Design
+                </p>
+                <p>{product?.price * product?.quantity}₽</p>
+              </div>
+
+              <div className="flex items-center w-full h-5 gap-2 shrink-0">
+                <h2 className="text-[#6A7282] font-inter text-sm font-normal leading-5 tracking-[-0.15px]">
+                  Цвет:
+                </h2>
+                <div className="w-3 h-3 rounded-full border border-[#D1D5DC] bg-[#3357FF]" />
+                <h2 className="text-[#6A7282] font-inter text-sm font-normal leading-5 tracking-[-0.15px]">
+                  Узор: {product?.pattern?.name}, Картинка: {product?.picture?.name}
+                </h2>
+              </div>
+
+              <div className="flex items-end justify-between flex-1 w-full">
+                <div className="flex w-[72.57px] h-[26px] items-center shrink-0 rounded-lg border border-[#D1D5DC]">
+                 <button className="flex items-center justify-center w-6 h-6 shrink-0">
+  -
+</button>
+
+<div className="flex w-[22.57px] pr-[7.57px] pl-2 justify-center items-center shrink-0 text-[#0F172B] font-inter text-sm font-medium leading-5 tracking-[-0.15px]">
+  {product?.quantity ? product?.quantity : 1}
+</div>
+
+<button className="flex items-center justify-center flex-1 h-6">
+  +
+</button>
+                </div>
+                <button
+                  onClick={() => removeToCart(product.id)}
+                  className="flex w-[75.93px] h-5 items-start shrink-0 justify-center gap-1 text-[#4F39F6] text-center font-inter text-sm font-medium leading-5 tracking-[-0.15px]"
+                >
+                  delete
+                </button>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {/* Секция итогов */}
+        <div className="flex h-[169px] py-6 px-6 pt-[25px] flex-col items-start gap-0.5 shrink-0 self-stretch border-t border-solid border-gray-200">
+          <div className="flex items-start self-stretch justify-between h-6 shrink-0">
+            <strong className="flex items-center justify-center">Итого</strong>
+            <strong className="flex w-[44.352px] justify-center items-center">
+              {sumCart}₽
+            </strong>
+          </div>
+
+          <p className="flex items-center self-stretch text-[#6A7282] font-inter text-sm font-normal leading-5 tracking-[-0.15px]">
+            Доставка рассчитывается при оформлении.
+          </p>
+
+          <button
+            onClick={orderToCart}
+            className="flex h-[50px] px-6 py-3 justify-center items-center shrink-0 self-stretch rounded-lg border border-transparent bg-[#4F39F6] shadow-[0_1px_3px_0_rgba(0,0,0,0.10),0_1px_2px_-1px_rgba(0,0,0,0.10)]"
+          >
+            <p className="text-white text-center font-inter text-base font-medium leading-6 tracking-[-0.312px]">
+              Оформить заказ
+            </p>
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
