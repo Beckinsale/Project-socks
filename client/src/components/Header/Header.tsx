@@ -49,7 +49,7 @@ export default function Header({ user, setUser }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white border-b">
-      <div className="container flex justify-between w-full h-16 px-4 mx-auto max-w-7xl md:px-14 ">
+      <div className="container flex items-center justify-between w-full h-16 px-4 mx-auto max-w-7xl md:px-14 ">
         <Link to="/" className="flex items-center gap-2">
           <span className="text-2xl font-black tracking-tighter text-purple-600 uppercase">
             Socky
