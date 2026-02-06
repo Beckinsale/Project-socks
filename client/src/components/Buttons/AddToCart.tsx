@@ -200,7 +200,7 @@ export default function AddToCart({
         <Minus className="w-5 h-5" />
       </Button>
       <span className="text-xl font-bold text-center text-indigo-900 select-none min-w-5">
-        {!isLoading && quantity}
+        {quantity}
       </span>
       <Button
         variant="ghost"

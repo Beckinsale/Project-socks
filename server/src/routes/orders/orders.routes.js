@@ -52,7 +52,7 @@ router.get('/cart', verifyAccessToken, async (req, res) => {
   const { id: userId } = res.locals.user;
 
   try {
-    const orders = await Orders.findAll({
+    const carts = await Orders.findAll({
       where: { userId, status: 'cart' },
       order: [['createdAt', 'DESC']],
       include: [
@@ -83,7 +83,7 @@ router.get('/cart', verifyAccessToken, async (req, res) => {
         },
       ],
     });
-    res.status(200).json({ data: orders });
+    res.status(200).json({ data: carts });
   } catch (err) {
     console.error(`error ${req.method} ${req.path} `, err);
     res.status(500).json({ message: 'Ошибка, носки не получены' });
@@ -258,7 +258,7 @@ router.delete(
       await cart.reload();
 
       res.status(200).json({
-        message: 'Носок удален',
+        message: 'Успешно удалено из корзины',
         data: cart,
       });
     } catch (err) {

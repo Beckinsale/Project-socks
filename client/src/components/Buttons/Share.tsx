@@ -22,7 +22,7 @@ export default function Share({
 
     try {
       await navigator.clipboard.writeText(shareUrl);
-      toast.success('Ссылка скопирована!');
+      toast.success('Ссылка скопирована');
     } catch (err) {
       console.error('Ошибка копирования:', err);
       toast.error('Не удалось скопировать ссылку');
