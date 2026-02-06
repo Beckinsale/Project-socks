@@ -19,7 +19,7 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.ENUM('cart', 'paid'),
         defaultValue: 'cart',
       },
-      totalPrice: DataTypes.DECIMAL(10, 2),
+      totalPrice: DataTypes.INTEGER,
       userId: DataTypes.INTEGER,
     },
     {

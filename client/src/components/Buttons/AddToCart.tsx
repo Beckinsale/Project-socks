@@ -7,7 +7,7 @@ import $api from '../../../shared/axios.instance';
 import { AddToCartButtonProps } from '../../types/buttons';
 import { toast } from 'sonner';
 
-export default function AddToCartButton({
+export default function AddToCart({
   sockId,
   name,
   price,
@@ -197,7 +197,7 @@ export default function AddToCartButton({
       className={cn(
         'w-full sm:flex-1 h-14 flex items-center justify-between p-1',
         'bg-indigo-50 border-2 border-indigo-100 rounded-xl',
-        'animate-in fade-in zoom-in duration-200',
+
         className,
       )}
     >
@@ -212,11 +212,9 @@ export default function AddToCartButton({
       >
         <Minus className="w-5 h-5" />
       </Button>
-
       <span className="text-xl font-bold text-center text-indigo-900 select-none min-w-5">
         {!isLoading && quantity}
       </span>
-
       <Button
         variant="ghost"
         size="icon"

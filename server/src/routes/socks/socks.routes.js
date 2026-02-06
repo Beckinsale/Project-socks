@@ -1,5 +1,11 @@
 const router = require('express').Router();
-const { CustomSocks, Orders } = require('../../../db/models');
+const {
+  CustomSocks,
+  Orders,
+  Colors,
+  Patterns,
+  Pictures,
+} = require('../../../db/models');
 const verifyAccessToken = require('../../../middleware/verifyAccessToken');
 const verifySockAuthor = require('../../../middleware/verifySockAuthor');
 const prepareUpdateData = require('../../../utils/prepareUpdateData');
@@ -12,6 +18,11 @@ router.get('/', verifyAccessToken, async (req, res) => {
     const socks = await CustomSocks.findAll({
       where: { userId },
       order: [['createdAt', 'DESC']],
+      include: [
+        { model: Colors, as: 'color' },
+        { model: Patterns, as: 'pattern' },
+        { model: Pictures, as: 'picture' },
+      ],
     });
 
     res.status(200).json({ data: socks });

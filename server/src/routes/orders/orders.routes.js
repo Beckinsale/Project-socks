@@ -11,12 +11,61 @@ router.get('/', verifyAccessToken, async (req, res) => {
 
   try {
     const orders = await Orders.findAll({
-      where: { userId },
+      where: { userId, status: 'paid' },
       order: [['createdAt', 'DESC']],
       include: [
         {
           association: 'customSocks',
-          attributes: ['id', 'price', 'quantity', 'colorId', 'patternId', 'pictureId'],
+          attributes: [
+            'id',
+            'price',
+            'quantity',
+            'colorId',
+            'patternId',
+            'pictureId',
+          ],
+          include: [
+            {
+              association: 'pattern',
+              attributes: ['name', 'filename'],
+            },
+            {
+              association: 'picture',
+              attributes: ['name', 'filename'],
+            },
+            {
+              association: 'color',
+              attributes: ['name', 'code'],
+            },
+          ],
+        },
+      ],
+    });
+    res.status(200).json({ data: orders });
+  } catch (err) {
+    console.error(`error ${req.method} ${req.path} `, err);
+    res.status(500).json({ message: 'Ошибка, носки не получены' });
+  }
+});
+
+router.get('/cart', verifyAccessToken, async (req, res) => {
+  const { id: userId } = res.locals.user;
+
+  try {
+    const orders = await Orders.findAll({
+      where: { userId, status: 'cart' },
+      order: [['createdAt', 'DESC']],
+      include: [
+        {
+          association: 'customSocks',
+          attributes: [
+            'id',
+            'price',
+            'quantity',
+            'colorId',
+            'patternId',
+            'pictureId',
+          ],
           include: [
             {
               association: 'pattern',
@@ -162,7 +211,7 @@ router.put(
             },
           });
         } else {
-          if (sock.favorites && sock.favorites.length > 0) {            
+          if (sock.favorites && sock.favorites.length > 0) {
             await sock.update({ orderId: null });
           } else {
             await sock.destroy();

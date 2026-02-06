@@ -32,7 +32,7 @@ module.exports = (sequelize, DataTypes) => {
   CustomSocks.init(
     {
       name: DataTypes.STRING,
-      price: DataTypes.DECIMAL(10, 2),
+      price: DataTypes.INTEGER,
       quantity: DataTypes.INTEGER,
       colorId: DataTypes.INTEGER,
       patternId: DataTypes.INTEGER,

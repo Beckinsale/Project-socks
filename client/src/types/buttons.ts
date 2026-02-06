@@ -13,14 +13,18 @@ export interface AddToCartButtonProps {
 }
 
 export interface AddToFavoritesProps {
-  isFavoriteLoading: boolean;
+  isFavoriteLoading?: boolean;
   isFavorite: boolean;
   favoriteHandler: () => Promise<number | string | void>;
+  isBadge?: boolean;
   className?: string;
   children?: React.ReactNode;
 }
 
 export interface ShareProps {
+  sockId?: number | null;
+  showText?: boolean;
+  isBadge?: boolean;
   className?: string;
   children?: React.ReactNode;
 }

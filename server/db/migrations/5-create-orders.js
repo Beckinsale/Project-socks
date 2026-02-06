@@ -16,7 +16,7 @@ module.exports = {
       },
       totalPrice: {
         allowNull: false,
-        type: Sequelize.DECIMAL(10, 2),
+        type: Sequelize.INTEGER,
       },
       userId: {
         allowNull: false,
