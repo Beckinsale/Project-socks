@@ -1,19 +1,18 @@
-import $api, { setAccessToken } from '../../../shared/axios.instance';
-import { useNavigate, useOutletContext } from 'react-router-dom';
-import {
-  FormControl,
-  Typography,
-  Stack,
-  Button,
-  InputAdornment,
-  IconButton,
-  CircularProgress,
-  OutlinedInput,
-  FormHelperText,
-  Box,
-} from '@mui/material';
-import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { useState } from 'react';
+import { useNavigate, useOutletContext } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Eye, EyeOff, User } from 'lucide-react';
+import $api, { setAccessToken } from '../../../shared/axios.instance';
+import { Label } from '@radix-ui/react-dropdown-menu';
+import { Input } from '@mui/material';
 
 export default function Register() {
   const [isLoading, setIsLoading] = useState(false);
@@ -21,12 +20,6 @@ export default function Register() {
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
   const { setUser } = useOutletContext();
-
-  const сlickShowPasswordHandler = () => setShowPassword((prev) => !prev);
-
-  const mouseDownPasswordHandler = (e) => {
-    e.preventDefault();
-  };
 
   const registerHandler = async (e) => {
     e.preventDefault();
@@ -59,7 +52,7 @@ export default function Register() {
     }
 
     const dataResult = {
-      ...data
+      ...data,
     };
 
     try {
@@ -82,128 +75,121 @@ export default function Register() {
 
   if (isLoading) {
     return (
-      <Stack alignItems="center" sx={{ margin: 'auto' }}>
-        <CircularProgress />
-      </Stack>
+      <div className="flex items-center justify-center w-full max-w-lg">
+        <div className="w-8 h-8 border-b-2 border-gray-900 rounded-full animate-spin"></div>
+      </div>
     );
   }
 
   return (
-    <Stack
-      alignItems="center"
-      sx={{ justifyContent: 'center', width: '100%', mt: 20 }}
-    >
-      <Typography variant="h4">Регистрация</Typography>
-      <Stack
-        component="form"
-        noValidate
-        alignItems="center"
-        sx={{ mt: '40px' }}
-        onSubmit={registerHandler}
-      >
-        <FormControl
-          error={!!errors.username}
-          sx={{
-            width: '35ch',
-            position: 'relative',
-          }}
-        >
-          <OutlinedInput
-            id="username"
-            name="username"
-            placeholder="Имя пользователя *"
-            onChange={() => setErrors((prev) => ({ ...prev, username: '' }))}
-          />
-          {errors.username && (
-            <FormHelperText
-              sx={{
-                position: 'absolute',
-                top: '-22px',
-                m: 0,
-              }}
+    <div className="w-full max-w-md mt-10 mb-10 overflow-hidden bg-white shadow-xl rounded-2xl">
+      <Card className="border-0 shadow-none">
+        <CardHeader className="px-12 pt-10 pb-6 text-center">
+          <div className="flex items-center justify-center w-16 h-16 mx-auto mb-6 rounded-full bg-linear-to-r from-purple-500 to-indigo-600">
+            <User className="w-8 h-8 text-white" />
+          </div>
+          <CardTitle className="text-3xl font-bold text-gray-900">
+            Регистрация
+          </CardTitle>
+          <CardDescription className="mt-2 text-gray-600">
+            Создайте новый аккаунт
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="px-12 pb-6">
+          <form onSubmit={registerHandler}>
+            <div className="space-y-6">
+              <div className="space-y-3">
+                <Label htmlFor="username" className="font-medium text-gray-700">
+                  Имя пользователя
+                </Label>
+                <Input
+                  id="username"
+                  name="username"
+                  type="text"
+                  placeholder="Введите имя пользователя"
+                  required
+                  className="w-full h-12 text-base border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                  onChange={() =>
+                    setErrors((prev) => ({ ...prev, username: '' }))
+                  }
+                />
+                {errors.username && (
+                  <p className="mt-1 text-sm text-red-500">{errors.username}</p>
+                )}
+              </div>
+              <div className="space-y-3">
+                <Label htmlFor="email" className="font-medium text-gray-700">
+                  Email
+                </Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  placeholder="example@mail.com"
+                  required
+                  className="w-full h-12 text-base border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                  onChange={() => setErrors((prev) => ({ ...prev, email: '' }))}
+                />
+                {errors.email && (
+                  <p className="mt-1 text-sm text-red-500">{errors.email}</p>
+                )}
+              </div>
+              <div className="space-y-3">
+                <Label htmlFor="password" className="font-medium text-gray-700">
+                  Пароль
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    className="w-full h-12 pr-10 text-base border-gray-300 focus:border-indigo-500 focus:ring-indigo-500"
+                    placeholder="Введите пароль"
+                    onChange={() =>
+                      setErrors((prev) => ({ ...prev, password: '' }))
+                    }
+                  />
+                  <button
+                    type="button"
+                    className="absolute text-gray-400 transition-colors transform -translate-y-1/2 right-3 top-1/2 hover:text-gray-600"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p className="mt-1 text-sm text-red-500">{errors.password}</p>
+                )}
+              </div>
+            </div>
+            <Button
+              type="submit"
+              className="w-full h-12 mt-8 text-base font-medium text-white bg-indigo-600 hover:bg-indigo-700"
+              disabled={isLoading}
             >
-              {errors.username}
-            </FormHelperText>
+              {isLoading ? 'Регистрация...' : 'Зарегистрироваться'}
+            </Button>
+          </form>
+        </CardContent>
+        <CardFooter className="flex-col gap-4 px-12 pt-6 pb-10">
+          {errors.message && (
+            <div className="w-full p-4 border border-red-200 rounded-lg bg-red-50">
+              <p className="text-center text-red-600">{errors.message}</p>
+            </div>
           )}
-        </FormControl>
-        <FormControl
-          error={!!errors.email}
-          sx={{
-            mt: 4,
-            width: '35ch',
-            position: 'relative',
-          }}
-        >
-          <OutlinedInput
-            id="email"
-            name="email"
-            placeholder="Email *"
-            onChange={() => setErrors((prev) => ({ ...prev, email: '' }))}
-          />
-          {errors.email && (
-            <FormHelperText
-              sx={{
-                position: 'absolute',
-                top: '-22px',
-                m: 0,
-              }}
+          <div className="text-center">
+            <span className="text-gray-600">Уже есть аккаунт? </span>
+            <Button
+              variant="link"
+              className="p-0 font-medium text-indigo-600 hover:text-indigo-800"
+              onClick={() => navigate('/login')}
             >
-              {errors.email}
-            </FormHelperText>
-          )}
-        </FormControl>
-        <FormControl
-          error={!!errors.password}
-          sx={{
-            mt: 4,
-            width: '35ch',
-            position: 'relative',
-          }}
-        >
-          <OutlinedInput
-            type={showPassword ? 'text' : 'password'}
-            id="password"
-            name="password"
-            placeholder="Пароль *"
-            endAdornment={
-              <InputAdornment position="end">
-                <IconButton
-                  aria-label="toggle password visibility"
-                  onClick={сlickShowPasswordHandler}
-                  onMouseDown={mouseDownPasswordHandler}
-                  edge="end"
-                >
-                  {showPassword ? <VisibilityOff /> : <Visibility />}
-                </IconButton>
-              </InputAdornment>
-            }
-            onChange={() => setErrors((prev) => ({ ...prev, password: '' }))}
-          />
-          {errors.password && (
-            <FormHelperText
-              sx={{
-                position: 'absolute',
-                top: '-22px',
-                m: 0,
-              }}
-            >
-              {errors.password}
-            </FormHelperText>
-          )}
-        </FormControl>        
-        <Button
-          variant="contained"
-          type="submit"
-          sx={{ mt: 4, width: '150px' }}
-        >
-          Продолжить
-        </Button>
-        {errors.message && (
-          <Box sx={{ mt: 5, color: 'error.main', textAlign: 'center' }}>
-            {errors.message}
-          </Box>
-        )}
-      </Stack>
-    </Stack>
+              Войти
+            </Button>
+          </div>
+        </CardFooter>
+      </Card>
+    </div>
   );
 }

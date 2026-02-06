@@ -10,6 +10,7 @@ const verifyAccessToken = require('../../../middleware/verifyAccessToken');
 const verifySockAuthor = require('../../../middleware/verifySockAuthor');
 const prepareUpdateData = require('../../../utils/prepareUpdateData');
 const validateNumbers = require('../../../middleware/validateNumbers');
+const loadCart = require('../../../middleware/loadCart');
 
 router.get('/', verifyAccessToken, async (req, res) => {
   const { id: userId } = res.locals.user;
@@ -84,30 +85,32 @@ router.put(
   },
 );
 
-router.delete('/:id', verifyAccessToken, verifySockAuthor, async (req, res) => {
-  const { sock } = res.locals;
-  const { orderId, price, quantity } = sock;
+router.delete(
+  '/:id',
+  verifyAccessToken,
+  verifySockAuthor,
+  loadCart,
+  async (req, res) => {
+    const { sock } = res.locals;
+    const cart = res.locals.cart;
+    const { price, quantity } = sock;
 
-  try {
-    await sock.destroy();
+    try {
+      await sock.destroy();
 
-    if (orderId) {
-      const cart = await Orders.findByPk(orderId);
-      if (cart) {
-        const newPrice = price * quantity;
-        await cart.decrement('totalPrice', { by: newPrice });
-        await cart.reload();
-      }
+      const newPrice = price * quantity;
+      await cart.decrement('totalPrice', { by: newPrice });
+      await cart.reload();
+
+      res.status(200).json({
+        message: 'Носок удалён',
+        data: cart,
+      });
+    } catch (err) {
+      console.error(`error ${req.method} ${req.path} `, err);
+      res.status(500).json({ error: 'Ошибка, не удалось удалить носок' });
     }
-
-    res.status(200).json({
-      message: 'Носок удалён',
-      data: cart,
-    });
-  } catch (err) {
-    console.error(`error ${req.method} ${req.path} `, err);
-    res.status(500).json({ error: 'Ошибка, не удалось удалить носок' });
-  }
-});
+  },
+);
 
 module.exports = router;

@@ -14,19 +14,12 @@ export default function DetailSock() {
   const navigate = useNavigate();
   const [sock, setSock] = useState<CustomSockType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isFavorite, setIsFavorite] = useState(false);
 
   useEffect(() => {
     const fetchSock = async () => {
       try {
-        const [socksRes, favsRes] = await Promise.all([
-          $api.get('/socks'),
-          $api.get('/favorites'),
-        ]);
-
+        const socksRes = await $api.get('/socks');
         const allSocks = socksRes.data.data;
-        const favorites = favsRes.data.data;
-
         const foundSock = allSocks.find((s: any) => s.id === Number(id));
 
         if (!foundSock) {
@@ -36,9 +29,6 @@ export default function DetailSock() {
         }
 
         setSock(foundSock);
-        setIsFavorite(
-          favorites.some((fav: any) => fav.customSockId === foundSock.id),
-        );
       } catch (error) {
         console.error('Ошибка загрузки носка:', error);
         toast.error('Не удалось загрузить данные');
@@ -51,24 +41,6 @@ export default function DetailSock() {
       fetchSock();
     }
   }, [id, navigate]);
-
-  const toggleFavorite = async () => {
-    if (!sock) return;
-
-    try {
-      if (isFavorite) {
-        await $api.delete(`/favorites/${sock.id}`);
-        setIsFavorite(false);
-        toast.success('Удалено из избранного');
-      } else {
-        await $api.post('/favorites', { id: sock.id });
-        setIsFavorite(true);
-        toast.success('Добавлено в избранное');
-      }
-    } catch (error) {
-      toast.error('Ошибка при обновлении избранного');
-    }
-  };
 
   if (isLoading || !sock) {
     return (
@@ -126,13 +98,13 @@ export default function DetailSock() {
                   </span>
                 </div>
               )}
-              {sock.pattern && (
+              {sock.picture && (
                 <div className="flex items-center gap-3">
                   <span className="text-sm font-medium text-slate-500">
                     Картинка:&nbsp;
                   </span>
                   <span className="text-slate-700">
-                    {sock.picture?.name === 'Нет' ? 'Нет' : sock.picture?.name}
+                    {sock.picture.name === 'Нет' ? 'Нет' : sock.picture.name}
                   </span>
                 </div>
               )}
@@ -147,8 +119,12 @@ export default function DetailSock() {
                 pictureId={sock.pictureId}
               />
               <AddToFavorites
-                isFavorite={isFavorite}
-                favoriteHandler={toggleFavorite}
+                sockId={sock.id}
+                colorId={sock.colorId}
+                patternId={sock.patternId}
+                pictureId={sock.pictureId}
+                price={sock.price}
+                name={sock.name}
               />
               <Share sockId={sock.id} />
             </div>

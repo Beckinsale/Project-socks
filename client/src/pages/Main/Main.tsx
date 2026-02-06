@@ -51,7 +51,7 @@ export default function Main() {
 
   return (
     <div className="py-10 mx-auto max-w-7xl">
-      <div className="flex flex-col items-center gap-12 mb-30 lg:flex-row lg:gap-20">
+      <div className="flex flex-col items-center gap-12 mb-17 lg:flex-row lg:gap-20">
         <div className="flex-1 space-y-8">
           <Badge className="text-indigo-700 bg-indigo-100 cursor-default hover:bg-indigo-100">
             Новинка 2026
@@ -94,7 +94,11 @@ export default function Main() {
         </div>
       </div>
       <div className="text-center mb-7">
-        <Badge variant="outline" className="mb-8 cursor-default">
+        <Badge
+          title="Мама сказала, что мы лучшие"
+          variant="outline"
+          className="mb-8 cursor-default"
+        >
           ПОЧЕМУ МЫ?
         </Badge>
         <h3 className="mb-10 text-4xl">

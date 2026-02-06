@@ -1,214 +1,315 @@
-import { useEffect, useState } from "react";
-import $api from "../../../shared/axios.instance";
-import { Link, useOutletContext } from "react-router-dom";
-import Sock from "@/components/customSock/Sock";
-import { toast } from "sonner";
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { Loader2, ShoppingBag, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import $api from '../../../shared/axios.instance';
+import Sock from '@/components/customSock/Sock';
+import { UserType } from '../../types/auth';
+import { Button } from '@/components/ui/button';
+import { CustomSockType, OrderType } from '@/types/sock';
+import AddToCart from '@/components/Buttons/AddToCart';
+import AddToFavorites from '@/components/Buttons/AddToFavorites';
+import { cn } from '@/lib/utils';
+import { useRefresh } from '@/common/RefreshContext';
 
 export default function Cart() {
   const [isLoading, setIsLoading] = useState(true);
-  const [products, setProducts] = useState([]);
+  const [socks, setSocks] = useState<CustomSockType[]>([]);
   const [sumCart, setSumCart] = useState(0);
-  const { user } = useOutletContext();
-  
-  useEffect(() => {
-    $api("/orders/cart")
-      .then((response) => {
-        if (response && response.status === 200) {
-          const allSocks = response.data.data
-            .map((order) =>
-              (order.customSocks || []).map((sock) => sock.CustomSocks || sock),
-            )
-            .flat();
-          setProducts(allSocks);
-        }
-      })
-      .catch((err) => console.error("Ошибка: ", err))
-      .finally(() => setIsLoading(false));
-  }, []);
+  const { user } = useOutletContext<{ user: UserType | null }>();
+  const navigate = useNavigate();
+  const { refreshCart, refreshAll } = useRefresh();
 
   useEffect(() => {
-    const sum = products.reduce(
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
+
+    $api('/orders/cart')
+      .then((response) => {
+        if (response && response.status === 200) {
+          const allSocks: CustomSockType[] = response.data.data
+            .map((order: OrderType) =>
+              (order.customSocks || []).map(
+                (sock: any) => sock.CustomSocks || sock,
+              ),
+            )
+            .flat();
+
+          setSocks(allSocks);
+        }
+      })
+      .catch((err) => {
+        console.error('Ошибка: ', err);
+        toast.error('Не удалось загрузить корзину');
+      })
+      .finally(() => setIsLoading(false));
+  }, [user]);
+
+  useEffect(() => {
+    const sum = socks.reduce(
       (acc, sock) => acc + (sock?.price || 0) * (sock?.quantity || 0),
       0,
     );
     setSumCart(sum);
-  }, [products]);
+  }, [socks]);
 
-  const removeToCart = async (id) => {
+  const removeToCart = async (id: number | undefined) => {
+    if (id === undefined) return;
     try {
       const response = await $api.delete(`/orders/cart/items/${id}`);
       if (response.status === 200) {
-        setProducts((prev) => prev.filter((p) => p.id !== id));
-        toast.success("Носок удален!");
+        setSocks((prev) => prev.filter((p) => p.id !== id));
+        toast.success('Удалено из корзины');
+        refreshCart();
       }
     } catch (error) {
-      console.error("Ошибка удаления: ", error);
-      toast.success("Ошибка удаления!");
-    }
-  };
-
-  const updateToProduct = async (product, event) => {
-    try {
-
-      if (event === "decrease" && product.quantity <= 1) {
-        await removeToCart(product.id);
-        return null;
-      }
-
-      const response = await $api.put(`/orders/cart/items/${product.id}`, {
-        action: event,
-      });
-
-      if (response.status === 200) {
-        setProducts((prev) =>
-          prev.map((p) =>
-            p.id === product.id
-              ? { ...p, quantity: p.quantity + (event === "increase" ? 1 : -1) }
-              : p,
-          ),
-        );
-        toast.error("Обновление успешно!");
-      }
-    } catch (error) {
-      console.error("Ошибка обновления: ", error);
-      toast.error("Ошибка обновления!");
-    } finally {
-      setIsLoading(false);
+      console.error('Ошибка удаления: ', error);
+      toast.error('Не удалось удалить товар');
     }
   };
 
   const orderToCart = async () => {
     try {
-      if (products.length < 1) return toast.error("Корзина пуста!");
+      if (socks.length < 1) return toast.error('Корзина пуста!');
 
-      const response = await $api.post("/orders", {
-        products: products,
+      const response = await $api.post('/orders', {
+        socks,
         totalSum: sumCart,
-        email: user.email,
+        email: user?.email,
       });
 
       if (response.status === 200 || response.status === 201) {
-        setProducts([]);
-        toast.success("Заказ оформлен!");
+        setSocks([]);
+        toast.success('Заказ успешно оформлен');
+        refreshAll();
+        navigate('/profile');
       }
     } catch (error) {
-      console.error("Ошибка: ", error);
-      toast.error("Ошибка оформления заказа!");
-    } finally {
-      setIsLoading(false);
+      console.error('Ошибка: ', error);
+      toast.error('Ошибка оформления заказа!');
     }
   };
 
   
   if (isLoading) {
-    return <div>Загрузка...</div>;
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-white">
+        <Loader2 className="w-16 h-16 text-indigo-600 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="p-10 text-center">
+        <h2 className="mb-4 text-2xl font-bold text-slate-900">
+          Необходима авторизация
+        </h2>
+        <p className="mb-6 text-slate-600">
+          Войдите в систему, чтобы управлять корзиной
+        </p>
+        <Link to="/login" className="text-indigo-600 hover:underline">
+          Войти
+        </Link>
+      </div>
+    );
+  }
+
+  if (socks.length === 0) {
+    return (
+      <div className="w-full py-10">
+        <h1 className="mb-8 text-3xl font-bold md:text-4xl text-slate-900">
+          Корзина
+        </h1>
+        <div className="flex flex-col items-center justify-center p-10 text-center bg-white border border-gray-200 shadow-sm rounded-xl min-h-100">
+          <div className="p-4 mb-4 rounded-full bg-gray-50">
+            <ShoppingBag className="w-12 h-12 text-gray-300" />
+          </div>
+          <h2 className="mb-2 text-2xl font-bold text-slate-900">
+            В корзине пока пусто
+          </h2>
+          <p className="max-w-md mb-8 text-slate-500">
+            Похоже, вы еще ничего не добавили. Вам предоставился шанс создать
+            свой уникальный дизайн носков прямо сейчас! 🚀
+          </p>
+          <Button
+            onClick={() => navigate('/create')}
+            className="px-8 py-6 text-lg text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl"
+          >
+            Перейти к созданию
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="w-[1280px] flex flex-col items-start gap-8 px-8 pt-12">
-      <div className="text-[#101828] font-inter text-[30px] font-extrabold leading-9 tracking-[0.396px] flex-1">
-        Корзина
+    <div className="w-full py-10">
+      <div className="flex items-end gap-3 mb-8">
+        <h1 className="text-3xl font-bold md:text-4xl text-slate-900">
+          Корзина
+        </h1>
+        <p className="flex items-center justify-center w-6 h-6 mb-0.5 text-sm font-medium bg-gray-100 rounded-full cursor-default text-slate-500">
+          {socks.length}
+        </p>
       </div>
 
-      <div className="flex flex-col items-start self-stretch rounded-[10px] bg-white shadow-[0_1px_3px_0_rgba(0,0,0,0.10),0_1px_2px_-1px_rgba(0,0,0,0.10)]">
-        {products.length === 0 ? (
-          <div className="flex items-center justify-center w-full h-64">
-            <p className="text-[#6A7282] font-inter text-lg font-normal">
-              Корзина пока что пуста
-            </p>
-          </div>
-        ) : (
-          <>
-            {products.map((product) => (
-              <div
-                key={product?.id}
-                className="flex items-center self-stretch gap-6 px-6 h-36 shrink-0"
+      <div className="grid items-start grid-cols-1 gap-8 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-8">
+          {socks.map((sock) => (
+            <div
+              key={sock.id}
+              className="flex flex-col items-center gap-6 p-6 transition-shadow bg-white border border-gray-200 shadow-sm group sm:flex-row rounded-xl hover:shadow-md"
+            >
+              <Link
+                className="transition-colors hover:text-indigo-600"
+                to={`/create/${sock.id}`}
               >
-                <div className="flex w-[95px] h-[95px] p-1 px-2 justify-center items-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB]">
-                  <div className="flex w-20 h-[94px] justify-center items-center shrink-0">
+                <div className="relative flex items-center justify-center w-24 h-24 border border-gray-100 rounded-lg shrink-0 bg-gray-50">
+                  <div className="w-20 h-20">
                     <Sock
-                      color={product?.color?.code}
-                      pattern={product?.pattern?.filename || null}
-                      image={product?.picture?.filename || null}
+                      color={sock?.color?.code}
+                      pattern={sock?.pattern?.filename || null}
+                      image={sock?.picture?.filename || null}
                     />
                   </div>
                 </div>
-
-                <div className="flex h-[74px] flex-col items-start gap-1 flex-1">
-                  <div className="flex items-start justify-between w-full h-6 shrink-0">
-                    <p className="flex justify-center items-center text-[#101828] font-inter text-base font-medium leading-6 tracking-[-0.312px]">
-                      Custom Sock Design
-                    </p>
-                    <p>{product?.price * product?.quantity}₽</p>
-                  </div>
-
-                  <div className="flex items-center w-full h-5 gap-2 shrink-0">
-                    <h2 className="text-[#6A7282] font-inter text-sm font-normal leading-5 tracking-[-0.15px]">
+              </Link>
+              <div className="flex flex-col items-center flex-1 w-full gap-4 text-center sm:items-start sm:text-left">
+                <h3 className="text-lg font-bold text-slate-900">
+                  <Link
+                    className="transition-colors hover:text-indigo-600"
+                    to={`/create/${sock.id}`}
+                  >
+                    {sock.name}
+                  </Link>
+                </h3>
+                <div className="flex flex-wrap items-center justify-center gap-3 mt-1 text-sm sm:justify-start text-slate-500">
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-medium text-slate-500">
                       Цвет:
-                    </h2>
+                    </span>
                     <div
-                      className="w-3 h-3 rounded-full border border-[#D1D5DC]"
-                      style={{ backgroundColor: product?.color?.code }}
+                      className="w-6 h-6 border rounded-full shrink-0"
+                      style={{ backgroundColor: sock.color?.code }}
                     />
-                    <h2 className="text-[#6A7282] font-inter text-sm font-normal leading-5 tracking-[-0.15px]">
-                      Узор: {product?.pattern?.name}, Картинка:{" "}
-                      {product?.picture?.name}
-                    </h2>
+                    <span className="text-slate-700">{sock.pattern.name}</span>
                   </div>
-
-                  <div className="flex items-end justify-between flex-1 w-full">
-                    <div className="flex w-[72.57px] h-[26px] items-center shrink-0 rounded-lg border border-[#D1D5DC]">
-                      <button
-                        className="flex items-center justify-center w-6 h-6 shrink-0"
-                        onClick={() => updateToProduct(product, "decrease")}
-                      >
-                        -
-                      </button>
-
-                      <div className="flex w-[22.57px] pr-[7.57px] pl-2 justify-center items-center shrink-0 text-[#0F172B] font-inter text-sm font-medium leading-5 tracking-[-0.15px]">
-                        {product?.quantity || 1}
-                      </div>
-
-                      <button
-                        className="flex items-center justify-center flex-1 h-6"
-                        onClick={() => updateToProduct(product, "increase")}
-                      >
-                        +
-                      </button>
+                  {sock?.pattern && (
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-medium text-slate-500">
+                        Узор:&nbsp;
+                      </span>
+                      <span className="text-slate-700">
+                        {sock.pattern.name === 'Нет'
+                          ? 'Нет'
+                          : sock.pattern.name}
+                      </span>
                     </div>
-                    <button
-                      onClick={() => removeToCart(product.id)}
-                      className="flex w-[75.93px] h-5 items-start shrink-0 justify-center gap-1 text-[#4F39F6] text-center font-inter text-sm font-medium leading-5 tracking-[-0.15px]"
-                    >
-                      delete
-                    </button>
-                  </div>
+                  )}
+                  {sock?.picture && (
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm font-medium text-slate-500">
+                        Картинка:&nbsp;
+                      </span>
+                      <span className="text-slate-700">
+                        {sock.picture.name === 'Нет'
+                          ? 'Нет'
+                          : sock.picture.name}
+                      </span>
+                    </div>
+                  )}
                 </div>
               </div>
-            ))}
-          </>
-        )}
-
-        <div className="flex h-[169px] py-6 px-6 pt-[25px] flex-col items-start gap-0.5 shrink-0 self-stretch border-t border-solid border-gray-200">
-          <div className="flex items-start self-stretch justify-between h-6 shrink-0">
-            <strong className="flex items-center justify-center">Итого</strong>
-            <strong className="flex w-[44.352px] justify-center items-center">
-              {sumCart}₽
-            </strong>
-          </div>
-
-          <p className="flex items-center self-stretch text-[#6A7282] font-inter text-sm font-normal leading-5 tracking-[-0.15px]">
-            Доставка рассчитывается при оформлении.
-          </p>
-
-          <button
-            onClick={orderToCart}
-            className="flex h-[50px] px-6 py-3 justify-center items-center shrink-0 self-stretch rounded-lg border border-transparent bg-[#4F39F6] shadow-[0_1px_3px_0_rgba(0,0,0,0.10),0_1px_2px_-1px_rgba(0,0,0,0.10)]"
-          >
-            <p className="text-white text-center font-inter text-base font-medium leading-6 tracking-[-0.312px]">
-              Оформить заказ
+              <div className="flex flex-col items-center w-full gap-4 mt-4 sm:items-end sm:w-auto sm:mt-0">
+                <div className="text-xl font-bold text-indigo-600">
+                  {sock.price * (sock.quantity ?? 1)}&nbsp;₽
+                </div>
+                <div className="flex items-center gap-3">
+                  <button className="p-2 text-slate-400">
+                    <AddToFavorites
+                      sockId={sock.id}
+                      colorId={sock.colorId}
+                      patternId={sock.patternId}
+                      pictureId={sock.pictureId}
+                      price={sock.price}
+                      name={sock.name}
+                      isFavorite={true}
+                      isBadge={true}
+                      className={cn('relative top-auto right-auto w-5 h-5')}
+                    />
+                  </button>
+                  <AddToCart
+                    sockId={sock.id}
+                    name={sock.name}
+                    price={sock.price}
+                    colorId={sock.colorId!}
+                    patternId={sock.patternId}
+                    pictureId={sock.pictureId}
+                    initialQuantity={sock.quantity}
+                    onQuantityChange={(newQty, newId) => {
+                      setSocks((prev) =>
+                        prev.map((p) =>
+                          p.id === sock.id
+                            ? { ...p, quantity: newQty, id: newId ?? p.id }
+                            : p,
+                        ),
+                      );
+                    }}
+                    className="w-32 h-10 text-sm sm:w-32"
+                  />
+                  <button
+                    onClick={() => removeToCart(sock.id)}
+                    className="p-2 transition-all rounded-lg text-slate-400 hover:text-red-500 hover:bg-red-50"
+                    title="Удалить"
+                  >
+                    <Trash2 className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="sticky lg:col-span-4 top-20">
+          <div className="p-6 space-y-6 bg-white border border-gray-200 shadow-sm rounded-xl">
+            <h2 className="text-xl font-bold text-slate-900">Сумма заказа</h2>
+            <div className="pb-6 space-y-3 border-b border-gray-100">
+              <div className="flex justify-between text-slate-500">
+                <span>Товары ({socks.length})</span>
+                <span>{sumCart}&nbsp;₽</span>
+              </div>
+              <div className="flex justify-between text-slate-500">
+                <span>Доставка</span>
+                <span className="font-medium text-green-600">
+                  Почти бесплатно
+                </span>
+              </div>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-lg font-medium text-slate-900">Итого</span>
+              <span className="text-2xl font-bold text-indigo-600">
+                {sumCart}&nbsp;₽
+              </span>
+            </div>
+            <button
+              onClick={orderToCart}
+              className="w-full flex items-center justify-center gap-2 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-100 transition-all hover:shadow-xl active:scale-[0.98]"
+            >
+              <span>Оформить заказ</span>
+            </button>
+            <p className="mt-4 text-xs leading-relaxed text-center text-slate-400">
+              Нажимая кнопку, вы автоматически соглашаетесь
+              <span
+                className="ml-1 transition-colors border-b border-dotted border-slate-400 cursor-help hover:text-indigo-600 hover:border-indigo-600"
+                title="Пожалуйста, нам очень нужно на море..."
+              >
+                оплатить отпуск создателей этого сайта
+              </span>
+              &nbsp; 🏝️
             </p>
-          </button>
+          </div>
         </div>
       </div>
     </div>
