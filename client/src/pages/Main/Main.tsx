@@ -51,7 +51,7 @@ export default function Main() {
 
   return (
     <div className="py-10 mx-auto max-w-7xl">
-      <div className="flex flex-col items-center gap-12 mb-30 lg:flex-row lg:gap-20">
+      <div className="flex flex-col items-center gap-12 mb-17 lg:flex-row lg:gap-20">
         <div className="flex-1 space-y-8">
           <Badge className="text-indigo-700 bg-indigo-100 cursor-default hover:bg-indigo-100">
             Новинка 2026

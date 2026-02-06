@@ -10,6 +10,7 @@ import {
   Settings,
   LogIn,
   UserPlus,
+  Sparkles,
 } from 'lucide-react';
 
 import $api, { setAccessToken } from '../../../shared/axios.instance';
@@ -50,11 +51,16 @@ export default function Header({ user, setUser }: HeaderProps) {
   return (
     <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
       <div className="container flex items-center justify-between w-full h-16 px-4 mx-auto max-w-7xl md:px-14 ">
-        <Link to="/" className="flex items-center gap-2">
-          <span className="text-2xl font-black tracking-tighter text-purple-600 uppercase">
-            Socky
-          </span>
-        </Link>
+  
+    <Link to="/" className="flex items-center gap-3 group">
+      <div className="relative">
+        <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
+        <span className="text-3xl font-black tracking-tighter text-purple-600 uppercase relative">
+          Socky
+        </span>
+      </div>
+      <Sparkles className="w-6 h-6 text-purple-500 group-hover:text-pink-500 transition-colors" />
+    </Link> 
         <nav className="items-center hidden gap-8 text-sm font-medium md:flex text-muted-foreground">
           {navLinks.map((link) => (
             <Link

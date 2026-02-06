@@ -82,7 +82,7 @@ export default function Register() {
   }
 
   return (
-    <div className="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden mt-10">
+    <div className="w-full max-w-md bg-white rounded-2xl shadow-xl overflow-hidden mt-10 mb-10">
       <Card className="border-0 shadow-none">
         <CardHeader className="text-center pb-6 pt-10 px-12">
           <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-r from-purple-500 to-indigo-600">
