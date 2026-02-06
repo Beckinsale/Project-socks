@@ -11,34 +11,16 @@ import {
   OutlinedInput,
   FormHelperText,
   Box,
-  TextField,
-  MenuItem,
 } from '@mui/material';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import { useState } from 'react';
-import { useEffect } from 'react';
 
 export default function Register() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [roles, setRoles] = useState([]);
   const [errors, setErrors] = useState({});
   const navigate = useNavigate();
   const { setUser } = useOutletContext();
-
-  useEffect(() => {
-    $api('user/roles')
-      .then((response) => {
-        setRoles(response.data.data);
-      })
-      .catch((error) => {
-        console.log('Ошибка загрузки ролей: ', error);
-        if (error.response && error.response.status === 404) {
-          navigate('/404', { replace: true });
-        }
-      })
-      .finally(() => setIsLoading(false));
-  }, [navigate]);
 
   const сlickShowPasswordHandler = () => setShowPassword((prev) => !prev);
 
@@ -77,8 +59,7 @@ export default function Register() {
     }
 
     const dataResult = {
-      ...data,
-      role: data.role === 'Покупатель' ? 'buyer' : 'seller',
+      ...data
     };
 
     try {
@@ -209,43 +190,7 @@ export default function Register() {
               {errors.password}
             </FormHelperText>
           )}
-        </FormControl>
-        <FormControl
-          error={!!errors.role}
-          sx={{
-            mt: 4,
-            width: '35ch',
-            position: 'relative',
-          }}
-        >
-          <TextField
-            id="role"
-            name="role"
-            select
-            defaultValue={roles[0] === 'seller' ? 'Продавец' : 'Покупатель'}
-            onChange={() => setErrors((prev) => ({ ...prev, role: '' }))}
-          >
-            {roles.map((role) => (
-              <MenuItem
-                key={role}
-                value={role === 'seller' ? 'Продавец' : 'Покупатель'}
-              >
-                {role === 'seller' ? 'Продавец' : 'Покупатель'}
-              </MenuItem>
-            ))}
-          </TextField>
-          {errors.role && (
-            <FormHelperText
-              sx={{
-                position: 'absolute',
-                top: '-22px',
-                m: 0,
-              }}
-            >
-              {errors.role}
-            </FormHelperText>
-          )}
-        </FormControl>
+        </FormControl>        
         <Button
           variant="contained"
           type="submit"

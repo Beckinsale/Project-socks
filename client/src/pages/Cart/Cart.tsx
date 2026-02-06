@@ -9,7 +9,7 @@ export default function Cart() {
   const [products, setProducts] = useState([]);
   const [sumCart, setSumCart] = useState(0);
   const { user } = useOutletContext();
-
+  
   useEffect(() => {
     $api("/orders/cart")
       .then((response) => {

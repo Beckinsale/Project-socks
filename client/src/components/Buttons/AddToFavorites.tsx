@@ -15,8 +15,9 @@ export default function AddToFavorites({
     <Button
       variant="outline"
       className={cn(
-        'h-14 flex-1 sm:w-14 rounded-xl border-gray-200',
-        isFavorite && 'text-red-500 bg-red-50 border-red-200',
+        'h-14 flex-1 rounded-xl border-gray-200',
+        isFavorite &&
+          'text-red-500 bg-red-50 border-red-200 hover:text-red-500',
       )}
       onClick={favoriteHandler}
       {...props}
@@ -24,9 +25,13 @@ export default function AddToFavorites({
       {isFavoriteLoading ? (
         <Loader2 className="animate-spin" />
       ) : (
-        <Heart className={cn('w-5 h-5', isFavorite && 'fill-current')} />
+        <Heart className={cn('w-5 h-5', isFavorite && 'fill-current ')} />
       )}
-      <span className="ml-2 sm:hidden">В избранное</span>
+      {isFavorite ? (
+        <span className="ml-2 sm:w-26">В избранном</span>
+      ) : (
+        <span className="ml-2 sm:w-26">В избранное</span>
+      )}
     </Button>
   );
 }
