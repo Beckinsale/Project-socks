@@ -2,7 +2,7 @@ import { Stack, Typography } from '@mui/material';
 import { useRouteError } from 'react-router';
 
 function ErrorPage() {
-  const error = useRouteError();
+  const error: any = useRouteError();
 
   return (
     <Stack

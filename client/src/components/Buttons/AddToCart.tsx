@@ -4,6 +4,21 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import $api from '../../../shared/axios.instance';
 import { toast } from 'sonner';
+import { useRefresh } from '@/common/RefreshContext';
+
+interface AddToCartProps {
+  sockId?: number | null;
+  name?: string;
+  price?: number;
+  colorId: number;
+  patternId?: number | null;
+  pictureId?: number | null;
+  initialQuantity?: number;
+  onQuantityChange?: (newQuantity: number, newId?: number | null) => void;
+  className?: string;
+  children?: React.ReactNode;
+  [key: string]: any;
+}
 
 export default function AddToCart({
   sockId: initialSockId,
@@ -17,14 +32,21 @@ export default function AddToCart({
   className,
   children,
   ...props
-}: any) {
+}: AddToCartProps) {
   const [quantity, setQuantity] = useState<number>(initialQuantity);
   const [activeSockId, setActiveSockId] = useState<number | null>(
     initialSockId || null,
   );
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const { refreshCart } = useRefresh();
 
   useEffect(() => {
+    if (initialQuantity > 0 && initialSockId) {
+      setQuantity(initialQuantity);
+      setActiveSockId(initialSockId);
+      return;
+    }
+
     const checkStatus = async () => {
       try {
         const [socksRes, cartRes] = await Promise.all([
@@ -40,7 +62,7 @@ export default function AddToCart({
         if (!foundSockId) {
           const matchingSock = socks.find((s: any) => {
             return (
-              s.colorId === colorId &&
+              Number(s.colorId) === Number(colorId) &&
               (s.patternId || null) === (patternId || null) &&
               (s.pictureId || null) === (pictureId || null)
             );
@@ -60,10 +82,10 @@ export default function AddToCart({
 
           const newQty = cartItem ? cartItem.quantity : 0;
           setQuantity(newQty);
-          onQuantityChange?.(newQty);
+          onQuantityChange?.(newQty, foundSockId);
         } else {
           setQuantity(0);
-          onQuantityChange?.(0);
+          onQuantityChange?.(0, foundSockId);
         }
       } catch (error) {
         console.error('Ошибка проверки статуса:', error);
@@ -71,7 +93,13 @@ export default function AddToCart({
     };
 
     checkStatus();
-  }, [initialSockId, colorId, patternId, pictureId]);
+  }, [initialSockId, colorId, patternId, pictureId, initialQuantity]);
+
+  useEffect(() => {
+    if (initialQuantity !== quantity) {
+      setQuantity(initialQuantity);
+    }
+  }, [initialQuantity]);
 
   const addToCartHandler = async () => {
     setIsLoading(true);
@@ -80,7 +108,7 @@ export default function AddToCart({
       if (!finalName) {
         const socksResponse = await $api.get('/socks');
         const count = socksResponse.data.data.length;
-        finalName = `Носок ID #${count + 1}`;
+        finalName = `Носок #${count + 1}`;
       }
 
       const payload = {
@@ -116,9 +144,10 @@ export default function AddToCart({
             const sockData = matchingSock.CustomSocks || matchingSock;
             setActiveSockId(sockData.id);
             setQuantity(matchingSock.quantity);
-            onQuantityChange?.(matchingSock.quantity);
+            onQuantityChange?.(matchingSock.quantity, sockData.id);
           }
         }
+        refreshCart();
       }
     } catch (error) {
       console.error(error);
@@ -138,8 +167,7 @@ export default function AddToCart({
         );
         if (response.status === 200 || response.status === 204) {
           setQuantity(0);
-          onQuantityChange?.(0);
-          toast.info('Удалено из корзины');
+          onQuantityChange?.(0, activeSockId);
         }
       } else {
         const response = await $api.put(`/orders/cart/items/${activeSockId}`, {
@@ -148,9 +176,10 @@ export default function AddToCart({
         if (response.status === 200) {
           const newQty = action === 'increase' ? quantity + 1 : quantity - 1;
           setQuantity(newQty);
-          onQuantityChange?.(newQty);
+          onQuantityChange?.(newQty, activeSockId);
         }
       }
+      refreshCart();
     } catch (error) {
       console.error(error);
       toast.error('Ошибка обновления корзины');
@@ -163,7 +192,7 @@ export default function AddToCart({
     return (
       <Button
         className={cn(
-          'w-full sm:flex-1 h-14 text-lg font-semibold rounded-xl',
+          'w-full sm:flex-1 h-14 text-lg font-semibold rounded-xl border-2 border-transparent box-border',
           'bg-indigo-600 hover:bg-indigo-700 text-white',
           'shadow-lg shadow-indigo-200 transition-all hover:shadow-xl',
           className,
@@ -185,7 +214,7 @@ export default function AddToCart({
   return (
     <div
       className={cn(
-        'w-full sm:flex-1 h-14 flex items-center justify-between p-1',
+        'w-full sm:flex-1 h-14 flex items-center justify-between p-1 box-border',
         'bg-indigo-50 border-2 border-indigo-100 rounded-xl',
         className,
       )}

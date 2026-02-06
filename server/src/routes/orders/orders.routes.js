@@ -60,6 +60,7 @@ router.get('/cart', verifyAccessToken, async (req, res) => {
           association: 'customSocks',
           attributes: [
             'id',
+            'name',
             'price',
             'quantity',
             'colorId',

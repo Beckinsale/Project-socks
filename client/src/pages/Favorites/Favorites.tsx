@@ -9,12 +9,14 @@ import { FavoritesType } from '../../types/sock.ts';
 import AddToCartButton from '@/components/Buttons/AddToCart.tsx';
 import AddToFavorites from '@/components/Buttons/AddToFavorites.tsx';
 import Share from '@/components/Buttons/Share.tsx';
+import { useRefresh } from '@/common/RefreshContext.tsx';
 
 export default function Favorites() {
   const { user } = useOutletContext<{ user: UserType | null }>();
   const [favorites, setFavorites] = useState<FavoritesType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
+  const { favoritesCount } = useRefresh();
 
   const loadFavorites = async () => {
     if (!user) {
@@ -66,7 +68,7 @@ export default function Favorites() {
           <Heart className="w-16 h-16 mx-auto mb-4 text-gray-300" />
           <h2 className="mb-2 text-2xl font-bold">В избранном пока пусто</h2>
           <p className="text-gray-600">
-            Добавляйте понравившиеся носки в избранное
+            Добавляйте понравившиеся носки в избранное. Ну, пожалуйста 🥺
           </p>
         </div>
       </div>
@@ -80,7 +82,7 @@ export default function Favorites() {
           Избранное
         </h1>
         <p className="flex items-center justify-center w-6 h-6 mb-0.5 bg-gray-100 rounded-full cursor-default text-slate-500">
-          {favorites.length}
+          {favoritesCount}
         </p>
       </div>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

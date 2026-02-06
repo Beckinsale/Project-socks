@@ -42,7 +42,7 @@ router.post('/', verifyAccessToken, async (req, res) => {
 
     if (created) {
       return res.status(201).json({
-        message: 'Успешно добавлено в избранное',
+        message: 'Добавлено в избранное',
         isFavorite: true,
         data: favorite,
       });
