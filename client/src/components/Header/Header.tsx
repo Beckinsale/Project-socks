@@ -48,7 +48,7 @@ export default function Header({ user, setUser }: HeaderProps) {
   const navLinks = [{ href: '/create', label: 'Создать носок' }];
 
   return (
-    <header className="sticky top-0 z-50 w-full bg-white border-b">
+    <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
       <div className="container flex items-center justify-between w-full h-16 px-4 mx-auto max-w-7xl md:px-14 ">
         <Link to="/" className="flex items-center gap-2">
           <span className="text-2xl font-black tracking-tighter text-purple-600 uppercase">
@@ -78,7 +78,6 @@ export default function Header({ user, setUser }: HeaderProps) {
                 <Heart className="w-5 h-5" />
                 <span className="sr-only">Избранное</span>
               </Button>
-              {/* feature/13-03 - значок корзины */}
               <Button
                 variant="ghost"
                 size="icon"
@@ -100,8 +99,9 @@ export default function Header({ user, setUser }: HeaderProps) {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel>
-                    Привет, {user.username || 'Пользователь'}!
+                  <DropdownMenuLabel className="flex items-center w-full text-center text-md">
+                    <User className="w-4 h-4 mr-4" />{' '}
+                    <span>{user.username}</span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>

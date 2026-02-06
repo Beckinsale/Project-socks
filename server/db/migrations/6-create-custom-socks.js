@@ -18,7 +18,7 @@ module.exports = {
         validate: {
           min: 0,
         },
-        type: Sequelize.DECIMAL(10, 2),
+        type: Sequelize.INTEGER,
       },
       quantity: {
         type: Sequelize.INTEGER,

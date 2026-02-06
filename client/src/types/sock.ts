@@ -24,14 +24,26 @@ export interface Data {
   pictures: Picture[];
 }
 
-export interface CustomSock {
-  id?: number;
+export interface CustomSockType {
   name: string;
   price: number;
   colorId: number | null;
   patternId: number | null;
   pictureId: number | null;
+  id?: number;
   quantity?: number;
+  color?: {
+    name: string;
+    code: string;
+  };
+  pattern?: {
+    name: string;
+    filename: string;
+  };
+  picture?: {
+    name: string;
+    filename: string | null;
+  };
 }
 
 export interface ColorFilterProps {
@@ -60,30 +72,10 @@ export interface AddToCartButtonProps {
   onCreateSock?: () => Promise<number | null>;
 }
 
-export interface FavoriteItem {
+export interface FavoritesType {
   id: number;
   customSockId: number;
-  customSock: {
-    id: number;
-    name: string;
-    price: string;
-    quantity: number;
-    colorId: number;
-    patternId: number | null;
-    pictureId: number | null;
-    color: {
-      name: string;
-      code: string;
-    };
-    pattern: {
-      name: string;
-      filename: string;
-    } | null;
-    picture: {
-      name: string;
-      filename: string | null;
-    } | null;
-  };
+  customSock: CustomSockType;
 }
 
 export interface ProfilePage {}

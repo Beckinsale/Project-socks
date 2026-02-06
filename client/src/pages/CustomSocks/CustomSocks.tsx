@@ -2,10 +2,17 @@ import { useEffect, useState } from 'react';
 import { Loader2, Ban, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import $api from '../../../shared/axios.instance.ts';
-import { Color, Pattern, Picture, Data, CustomSock } from '../../types/sock.ts';
+import {
+  Color,
+  Pattern,
+  Picture,
+  Data,
+  CustomSockType,
+  FavoritesType,
+} from '../../types/sock.ts';
 import Sock from '../../components/customSock/Sock.tsx';
 import { cn } from '@/lib/utils';
-import AddToCartButton from '../../components/Buttons/AddToCartButton.tsx';
+import AddToCartButton from '../../components/Buttons/AddToCart.tsx';
 import AddToFavorites from '@/components/Buttons/AddToFavorites.tsx';
 import { useOutletContext } from 'react-router-dom';
 import { UserType } from '../../types/auth.ts';
@@ -15,13 +22,13 @@ export default function ConstructorSocks() {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [customSockId, setCustomSockId] = useState<number | null>(null);
   const [quantity, setQuantity] = useState<number>(0);
-  const [sockName, _] = useState<string>('Кастомный носок');
+  const [lastCreatedSockId, setLastCreatedSockId] = useState<number>(0);
+  const [sockName, _] = useState<string>('Носок');
   const [price, setPrice] = useState<number>(990);
   const [selectedColor, setSelectedColor] = useState<Color | null>(null);
   const [selectedPattern, setSelectedPattern] = useState<Pattern | null>(null);
   const [selectedPicture, setSelectedPicture] = useState<Picture | null>(null);
   const [isFavorite, setIsFavorite] = useState<boolean>(false);
-  const [isFavoriteLoading, setIsFavoriteLoading] = useState<boolean>(false);
   const { user } = useOutletContext<{ user: UserType | null }>();
 
   useEffect(() => {
@@ -46,7 +53,8 @@ export default function ConstructorSocks() {
   }, []);
 
   const checkExistingSock = async () => {
-    if (!user || !selectedColor) return null;
+    if (!user) return null;
+
     try {
       const [socksRes, favsRes] = await Promise.all([
         $api.get('/socks'),
@@ -56,16 +64,24 @@ export default function ConstructorSocks() {
       const socks = socksRes.data.data;
       const favorites = favsRes.data.data;
 
+      if (socks.length > 0) {
+        setLastCreatedSockId(socks[0].id);
+      }
+
       const matchingSock = socks.find(
-        (sock: any) =>
-          sock.colorId === selectedColor.id &&
-          sock.patternId === (selectedPattern?.id || null) &&
-          sock.pictureId === (selectedPicture?.id || null),
+        (sock: CustomSockType) =>
+          Number(sock.colorId) === Number(selectedColor?.id) &&
+          (Number(sock.patternId) || null) ===
+            (Number(selectedPattern?.id) || null) &&
+          (Number(sock.pictureId) || null) ===
+            (Number(selectedPicture?.id) || null),
       );
 
       if (matchingSock) {
         setCustomSockId(matchingSock.id);
-        const isFav = favorites.some((fav: any) => fav.customSockId === matchingSock.id);
+        const isFav = favorites.some(
+          (fav: FavoritesType) => fav.customSockId === matchingSock.id,
+        );
         setIsFavorite(isFav);
         return matchingSock.id;
       }
@@ -96,8 +112,8 @@ export default function ConstructorSocks() {
       const existingId = await checkExistingSock();
       if (existingId) return existingId;
 
-      const payload: CustomSock = {
-        name: sockName,
+      const payload: CustomSockType = {
+        name: `Носок ID #${lastCreatedSockId + 1}`,
         price: price,
         colorId: selectedColor.id,
         patternId: selectedPattern?.id || null,
@@ -119,8 +135,6 @@ export default function ConstructorSocks() {
 
   const toggleFavorite = async () => {
     if (!user) return toast.error('Нужна авторизация');
-
-    setIsFavoriteLoading(true);
     try {
       let sockId = customSockId || (await createCustomSock());
 
@@ -137,8 +151,6 @@ export default function ConstructorSocks() {
     } catch (e) {
       console.error(e);
       toast.error('Ошибка при обновлении избранного');
-    } finally {
-      setIsFavoriteLoading(false);
     }
   };
 
@@ -173,9 +185,10 @@ export default function ConstructorSocks() {
               </div>
             </div>
 
-            <div className="pt-4 mt-auto text-center">
-              <p className="mb-1 text-sm font-medium text-slate-400">Цена:</p>
-              <p className="text-3xl font-bold text-slate-900">{price} ₽</p>
+            <div className="mt-auto text-center py-7">
+              <p className="text-3xl font-bold text-indigo-600">
+                {price}&nbsp;₽
+              </p>
             </div>
           </div>
           <div className="p-8 space-y-10 bg-white lg:col-span-7 lg:p-12">
@@ -264,7 +277,7 @@ export default function ConstructorSocks() {
                 })}
               </div>
             </div>
-            <div className="flex flex-col items-center w-full gap-4 pt-6 mt-auto sm:flex-row">
+            <div className="flex flex-col items-center w-full gap-4 pt-6 mt-auto border-t sm:flex-row">
               <AddToCartButton
                 key={`${selectedColor?.id}-${selectedPattern?.id}-${selectedPicture?.id}`}
                 sockId={customSockId}
@@ -279,7 +292,6 @@ export default function ConstructorSocks() {
               />
               <div className="flex w-full gap-3 sm:w-auto">
                 <AddToFavorites
-                  isFavoriteLoading={isFavoriteLoading}
                   isFavorite={isFavorite}
                   favoriteHandler={toggleFavorite}
                 />

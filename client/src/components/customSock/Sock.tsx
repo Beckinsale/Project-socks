@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 
 interface SockProps {
   color?: string;
@@ -7,13 +7,14 @@ interface SockProps {
 }
 
 const Sock: React.FC<SockProps> = ({ color = '#3357FF', pattern, image })=> {
+  const id = useId();
   const mainPath =
     'M154.5 30H234.5V240C234.5 280 221.167 313.333 194.5 340L124.5 400C97.8333 423.333 74.5 423.333 54.5 400C44.5 373.333 54.5 346.667 84.5 320L154.5 260V30Z';
 
-  const maskId = 'sock-mask-unique';
-  const filterId = 'sock-shadow-filter';
-  const gradientId = 'sock-gradient';
-  const patternId = 'sock-pattern-fill';
+  const maskId = `sock-mask-${id}`;
+  const filterId = `sock-shadow-filter-${id}`;
+  const gradientId = `sock-gradient-${id}`;
+  const patternId = `sock-pattern-fill-${id}`;
 
   const patternSize = 20;
   const patternPath = pattern ? `/patterns/${pattern}` : '';

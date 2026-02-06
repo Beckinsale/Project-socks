@@ -7,15 +7,30 @@ export default function AddToFavorites({
   isFavoriteLoading,
   isFavorite,
   favoriteHandler,
+  isBadge = false,
   className,
   children,
   ...props
 }: AddToFavoritesProps) {
+  if (isBadge) {
+    return (
+      <Heart
+        className={cn(
+          'w-6 h-6 absolute top-3 right-3 z-20 cursor-pointer select-none',
+          isFavorite &&
+            'text-red-500 bg-red-50 border-red-200 hover:text-red-500 fill-current',
+        )}
+        onClick={favoriteHandler}
+        {...props}
+      />
+    );
+  }
+
   return (
     <Button
       variant="outline"
       className={cn(
-        'h-14 flex-1 rounded-xl border-gray-200',
+        'flex shrink-0 h-14 w-full sm:w-14 rounded-xl border-gray-200 select-none text-md',
         isFavorite &&
           'text-red-500 bg-red-50 border-red-200 hover:text-red-500',
       )}
@@ -25,12 +40,12 @@ export default function AddToFavorites({
       {isFavoriteLoading ? (
         <Loader2 className="animate-spin" />
       ) : (
-        <Heart className={cn('w-5 h-5', isFavorite && 'fill-current ')} />
+        <Heart className={cn('w-5 h-5', isFavorite && 'fill-current')} />
       )}
       {isFavorite ? (
-        <span className="ml-2 sm:w-26">В избранном</span>
+        <span className="ml-2 sm:hidden">В избранном</span>
       ) : (
-        <span className="ml-2 sm:w-26">В избранное</span>
+        <span className="ml-2 sm:hidden">В избранное</span>
       )}
     </Button>
   );

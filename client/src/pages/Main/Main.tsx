@@ -1,21 +1,15 @@
-import { useRef, useState } from "react";
-import {
-  Volume2,
-  VolumeX,
-  Sparkles,
-  Truck,
-  Shield,
-} from "lucide-react";
-import socksVideo from "../../assets/video.mp4";
-import { Button } from "@/components/ui/button";
+import { useRef, useState } from 'react';
+import { Volume2, VolumeX, Sparkles, Truck, Shield } from 'lucide-react';
+import socksVideo from '../../assets/video.mp4';
+import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
 
 export default function Main() {
   const [isMuted, setIsMuted] = useState(true);
@@ -31,27 +25,27 @@ export default function Main() {
   const features = [
     {
       icon: <Sparkles className="w-8 h-8" />,
-      title: "Уникальный дизайн",
+      title: 'Уникальный дизайн',
       description:
-        "Миллионы комбинаций цветов и узоров. Твои носки будут единственными в своем роде.",
-      color: "text-purple-500",
-      bgColor: "bg-purple-50",
+        'Миллионы комбинаций цветов и узоров. Твои носки будут единственными в своем роде.',
+      color: 'text-purple-500',
+      bgColor: 'bg-purple-50',
     },
     {
       icon: <Truck className="w-8 h-8" />,
-      title: "Быстрая доставка",
+      title: 'Быстрая доставка',
       description:
-        "Отправляем заказы на следующий день после изготовления. Доставка по всей стране.",
-      color: "text-cyan-500",
-      bgColor: "bg-cyan-50",
+        'Отправляем заказы на следующий день после изготовления. Доставка по всей стране.',
+      color: 'text-cyan-500',
+      bgColor: 'bg-cyan-50',
     },
     {
       icon: <Shield className="w-8 h-8" />,
-      title: "Гарантия качества",
+      title: 'Гарантия качества',
       description:
-        "Используем только лучший хлопок и современные технологии печати.",
-      color: "text-emerald-500",
-      bgColor: "bg-emerald-50",
+        'Используем только лучший хлопок и современные технологии печати.',
+      color: 'text-emerald-500',
+      bgColor: 'bg-emerald-50',
     },
   ];
 
@@ -59,10 +53,10 @@ export default function Main() {
     <div className="py-10 mx-auto max-w-7xl">
       <div className="flex flex-col items-center gap-12 mb-30 lg:flex-row lg:gap-20">
         <div className="flex-1 space-y-8">
-          <Badge className="text-indigo-700 bg-indigo-100 cursor-default hover:bg-indigo-200">
+          <Badge className="text-indigo-700 bg-indigo-100 cursor-default hover:bg-indigo-100">
             Новинка 2026
           </Badge>
-          <h1 className="text-5xl font-black tracking-tight lg:text-5xl">            
+          <h1 className="text-5xl font-black tracking-tight lg:text-5xl">
             <span className="text-transparent bg-linear-to-r from-indigo-600 to-purple-400 bg-clip-text">
               Создай свой стиль
             </span>
@@ -100,11 +94,11 @@ export default function Main() {
         </div>
       </div>
       <div className="text-center mb-7">
-        <Badge variant="outline" className="mb-8">
+        <Badge variant="outline" className="mb-8 cursor-default">
           ПОЧЕМУ МЫ?
         </Badge>
         <h3 className="mb-10 text-4xl">
-          Качество в {""}
+          Качество в {''}
           <span className="text-transparent bg-linear-to-r from-indigo-400 to-purple-400 bg-clip-text">
             каждой нитке
           </span>

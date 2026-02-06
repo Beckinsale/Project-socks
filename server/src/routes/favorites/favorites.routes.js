@@ -8,13 +8,13 @@ router.get('/', verifyAccessToken, async (_, res) => {
   try {
     const favorites = await Favorites.findAll({
       where: { userId },
-      /*  include: [{ association: 'customSock' }], */
       include: [
         {
           association: 'customSock',
           include: ['color', 'pattern', 'picture'],
         },
       ],
+      order: [['createdAt', 'DESC']],
     });
 
     res.json({ data: favorites });
