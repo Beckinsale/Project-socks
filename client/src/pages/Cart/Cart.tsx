@@ -3,6 +3,8 @@ import $api from "../../../shared/axios.instance";
 import { Link, useOutletContext } from "react-router-dom";
 import Product from "../../components/Product/Product";
 import Sock from "@/components/customSock/Sock";
+import { toast } from 'sonner';
+
 
 export default function Cart() {
   const [isLoading, setIsLoading] = useState(true);
@@ -36,9 +38,11 @@ export default function Cart() {
       const response = await $api.delete(`/orders/cart/items/${id}`);
       if (response.status === 204) {
         setProducts((prev) => prev.filter((p) => p.id !== id));
+         toast.success('Носок удален!');
       }
     } catch (error) {
       console.error("Ошибка удаления: ", error);
+      
     }
   };
 
@@ -75,17 +79,20 @@ export default function Cart() {
   const orderToCart = async () => {
     setIsLoading(true);
     try {
+      if(products.length < 1) return toast.error('Корзина пуста!');
       const response = await $api.post("/orders", {
         products: products,
         totalSum: sumCart,
         email: user.email,
       });
-
+    
       if (response.status === 200 || response.status === 201) {
         setProducts([]);
+        toast.success('Заказ оформлен!');
       }
     } catch (error) {
       console.error("Ошибка: ", error);
+      toast.error('Ошибка !')
     } finally {
       setIsLoading(false);
     }
@@ -97,11 +104,19 @@ export default function Cart() {
 
   return (
     <div className="w-[1280px] flex flex-col items-start gap-8 px-8 pt-12">
-      <div className="text-[#101828] font-inter text-[30px] font-extrabold leading-9 tracking-[0.396px] flex-1">
-        Корзина
-      </div>
+  <div className="text-[#101828] font-inter text-[30px] font-extrabold leading-9 tracking-[0.396px] flex-1">
+    Корзина
+  </div>
 
-      <div className="flex flex-col items-start self-stretch rounded-[10px] bg-white shadow-[0_1px_3px_0_rgba(0,0,0,0.10),0_1px_2px_-1px_rgba(0,0,0,0.10)]">
+  <div className="flex flex-col items-start self-stretch rounded-[10px] bg-white shadow-[0_1px_3px_0_rgba(0,0,0,0.10),0_1px_2px_-1px_rgba(0,0,0,0.10)]">
+    {products.length === 0 ? (
+      <div className="flex items-center justify-center w-full h-64">
+        <p className="text-[#6A7282] font-inter text-lg font-normal">
+          Корзина пока что пуста
+        </p>
+      </div>
+    ) : (
+      <>
         {products.map((product) => (
           <div
             key={product.id}
@@ -169,8 +184,9 @@ export default function Cart() {
             </div>
           </div>
         ))}
+        </>
+    )}
 
-        {/* Секция итогов */}
         <div className="flex h-[169px] py-6 px-6 pt-[25px] flex-col items-start gap-0.5 shrink-0 self-stretch border-t border-solid border-gray-200">
           <div className="flex items-start self-stretch justify-between h-6 shrink-0">
             <strong className="flex items-center justify-center">Итого</strong>
@@ -192,7 +208,6 @@ export default function Cart() {
             </p>
           </button>
         </div>
-      </div>
-    </div>
-  );
-}
+  </div>
+</div>
+  )}
