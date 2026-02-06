@@ -78,4 +78,18 @@ export interface FavoritesType {
   customSock: CustomSockType;
 }
 
+export interface OrderType {
+  id: number;
+  name: string;
+  totalPrice?: number;
+  status?: string;
+  createdAt?: string;
+  items?: any[];
+  customSocks?: any[];
+}
+
+export interface SavedDesignType extends CustomSockType {
+  id: number;
+}
+
 export interface ProfilePage {}

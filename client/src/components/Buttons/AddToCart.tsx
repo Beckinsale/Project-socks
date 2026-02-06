@@ -1,14 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Minus, Plus, Loader2, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import $api from '../../../shared/axios.instance';
-import { AddToCartButtonProps } from '../../types/buttons';
 import { toast } from 'sonner';
 
 export default function AddToCart({
-  sockId,
+  sockId: initialSockId,
   name,
   price,
   colorId,
@@ -16,59 +14,78 @@ export default function AddToCart({
   pictureId,
   initialQuantity = 0,
   onQuantityChange,
-  onCreateSock,
   className,
   children,
   ...props
-}: AddToCartButtonProps) {
+}: any) {
   const [quantity, setQuantity] = useState<number>(initialQuantity);
   const [activeSockId, setActiveSockId] = useState<number | null>(
-    sockId || null,
+    initialSockId || null,
   );
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const navigate = useNavigate();
 
   useEffect(() => {
-    const checkCartStatus = async () => {
+    const checkStatus = async () => {
       try {
-        const response = await $api.get('/orders');
-        const cart = response.data.data.find(
-          (order: any) => order.status === 'cart',
-        );
+        const [socksRes, cartRes] = await Promise.all([
+          $api.get('/socks'),
+          $api.get('/orders/cart'),
+        ]);
 
-        if (cart && cart.customSocks) {
-          const matchingSock = cart.customSocks.find(
-            (s: any) =>
-              (sockId && s.id === sockId) ||
-              (s.colorId === colorId &&
-                s.patternId === (patternId || null) &&
-                s.pictureId === (pictureId || null)),
+        const socks = socksRes.data.data;
+        const cartOrders = cartRes.data.data;
+
+        let foundSockId = initialSockId || null;
+
+        if (!foundSockId) {
+          const matchingSock = socks.find((s: any) => {
+            return (
+              s.colorId === colorId &&
+              (s.patternId || null) === (patternId || null) &&
+              (s.pictureId || null) === (pictureId || null)
+            );
+          });
+          if (matchingSock) foundSockId = matchingSock.id;
+        }
+
+        setActiveSockId(foundSockId);
+
+        if (foundSockId && cartOrders && cartOrders.length > 0) {
+          const allCartSocks = cartOrders.flatMap(
+            (order: any) => order.customSocks || [],
+          );
+          const cartItem = allCartSocks.find(
+            (s: any) => (s.CustomSocks?.id || s.id) === foundSockId,
           );
 
-          if (matchingSock) {
-            setQuantity(matchingSock.quantity);
-            setActiveSockId(matchingSock.id);
-            onQuantityChange?.(matchingSock.quantity);
-          } else {
-            setQuantity(0);
-            setActiveSockId(null);
-            onQuantityChange?.(0);
-          }
+          const newQty = cartItem ? cartItem.quantity : 0;
+          setQuantity(newQty);
+          onQuantityChange?.(newQty);
+        } else {
+          setQuantity(0);
+          onQuantityChange?.(0);
         }
       } catch (error) {
-        console.error('Ошибка проверки корзины:', error);
+        console.error('Ошибка проверки статуса:', error);
       }
     };
 
-    checkCartStatus();
-  }, [sockId, colorId, patternId, pictureId]);
+    checkStatus();
+  }, [initialSockId, colorId, patternId, pictureId]);
 
-  const addToCart = async (): Promise<void> => {
+  const addToCartHandler = async () => {
     setIsLoading(true);
     try {
+      let finalName = name;
+      if (!finalName) {
+        const socksResponse = await $api.get('/socks');
+        const count = socksResponse.data.data.length;
+        finalName = `Носок ID #${count + 1}`;
+      }
+
       const payload = {
-        name: name || 'Дизайнерский носок',
-        price,
+        name: finalName,
+        price: price || 990,
         colorId,
         patternId: patternId || null,
         pictureId: pictureId || null,
@@ -76,94 +93,67 @@ export default function AddToCart({
       };
 
       const response = await $api.post('/orders/cart', payload);
-
       if (response.status === 201 || response.status === 200) {
-        const cart = response.data.data;
-        const matchingSock = cart.customSocks.find(
-          (s: any) =>
-            s.colorId === colorId &&
-            s.patternId === (patternId || null) &&
-            s.pictureId === (pictureId || null),
-        );
+        toast.success('Добавлено в корзину');
 
-        if (matchingSock) {
-          setQuantity(matchingSock.quantity);
-          setActiveSockId(matchingSock.id);
-          onQuantityChange?.(matchingSock.quantity);
+        const cartRes = await $api.get('/orders/cart');
+        const cartOrders = cartRes.data.data;
+
+        if (cartOrders && cartOrders.length > 0) {
+          const allCartSocks = cartOrders.flatMap(
+            (order: any) => order.customSocks || [],
+          );
+          const matchingSock = allCartSocks.find((s: any) => {
+            const sock = s.CustomSocks || s;
+            return (
+              Number(sock.colorId) === Number(colorId) &&
+              (sock.patternId || null) === (patternId || null) &&
+              (sock.pictureId || null) === (pictureId || null)
+            );
+          });
+
+          if (matchingSock) {
+            const sockData = matchingSock.CustomSocks || matchingSock;
+            setActiveSockId(sockData.id);
+            setQuantity(matchingSock.quantity);
+            onQuantityChange?.(matchingSock.quantity);
+          }
         }
-        toast.success('Успешно добавлено в корзину');
       }
-    } catch (error: any) {
-      console.error('Ошибка добавления в корзину: ', error);
-      toast.error('Не удалось добавить в корзину');
-      if (error.response?.status === 404) {
-        navigate('/404', { replace: true });
-      }
+    } catch (error) {
+      console.error(error);
+      toast.error('Ошибка добавления в корзину');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const delToCart = async (): Promise<void> => {
-    setIsLoading(true);
-    try {
-      if (!activeSockId) return;
-      const response = await $api.delete(`/orders/cart/items/${activeSockId}`);
-
-      if (response.status === 204 || response.status === 200) {
-        setQuantity(0);
-        onQuantityChange?.(0);
-        toast.info('Удалено из корзины');
-      }
-    } catch (error: any) {
-      console.error('Ошибка удаления из корзины: ', error);
-      toast.error('Не удалось удалить из корзины');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const increaseQuantity = async (): Promise<void> => {
+  const updateQuantityHandler = async (action: 'increase' | 'decrease') => {
     if (!activeSockId) return;
     setIsLoading(true);
     try {
-      const response = await $api.put(`/orders/cart/items/${activeSockId}`, {
-        action: 'increase',
-      });
-      if (response.status === 200) {
-        const newQuantity = quantity + 1;
-        setQuantity(newQuantity);
-        onQuantityChange?.(newQuantity);
+      if (action === 'decrease' && quantity === 1) {
+        const response = await $api.delete(
+          `/orders/cart/items/${activeSockId}`,
+        );
+        if (response.status === 200 || response.status === 204) {
+          setQuantity(0);
+          onQuantityChange?.(0);
+          toast.info('Удалено из корзины');
+        }
+      } else {
+        const response = await $api.put(`/orders/cart/items/${activeSockId}`, {
+          action,
+        });
+        if (response.status === 200) {
+          const newQty = action === 'increase' ? quantity + 1 : quantity - 1;
+          setQuantity(newQty);
+          onQuantityChange?.(newQty);
+        }
       }
     } catch (error) {
-      console.error('Ошибка:', error);
-      toast.error('Не удалось увеличить количество');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const decreaseQuantity = async (): Promise<void> => {
-    if (!activeSockId) return;
-    setIsLoading(true);
-    try {
-      if (quantity === 1) {
-        await delToCart();
-        return;
-      }
-
-      const response = await $api.put(`/orders/cart/items/${activeSockId}`, {
-        action: 'decrease',
-      });
-
-      if (response.status === 200) {
-        const newQuantity = quantity - 1;
-        setQuantity(newQuantity);
-        onQuantityChange?.(newQuantity);
-      }
-    } catch (error) {
-      console.error('Ошибка:', error);
-      toast.error('Ошибка при обновлении корзины');
+      console.error(error);
+      toast.error('Ошибка обновления корзины');
     } finally {
       setIsLoading(false);
     }
@@ -178,8 +168,8 @@ export default function AddToCart({
           'shadow-lg shadow-indigo-200 transition-all hover:shadow-xl',
           className,
         )}
-        onClick={addToCart}
-        disabled={isLoading || (!sockId && !onCreateSock)}
+        onClick={addToCartHandler}
+        disabled={isLoading}
         {...props}
       >
         {isLoading ? (
@@ -197,18 +187,15 @@ export default function AddToCart({
       className={cn(
         'w-full sm:flex-1 h-14 flex items-center justify-between p-1',
         'bg-indigo-50 border-2 border-indigo-100 rounded-xl',
-
         className,
       )}
     >
       <Button
         variant="ghost"
         size="icon"
-        onClick={decreaseQuantity}
+        onClick={() => updateQuantityHandler('decrease')}
         disabled={isLoading}
-        className={cn(
-          'w-12 h-full text-indigo-600 transition-all rounded-lg hover:text-indigo-700 hover:bg-white hover:shadow-sm',
-        )}
+        className="w-12 h-full text-indigo-600 transition-all rounded-lg hover:text-indigo-700 hover:bg-white hover:shadow-sm"
       >
         <Minus className="w-5 h-5" />
       </Button>
@@ -218,11 +205,9 @@ export default function AddToCart({
       <Button
         variant="ghost"
         size="icon"
-        onClick={increaseQuantity}
+        onClick={() => updateQuantityHandler('increase')}
         disabled={isLoading}
-        className={cn(
-          'w-12 h-full text-indigo-600 transition-all rounded-lg hover:text-indigo-700 hover:bg-white hover:shadow-sm',
-        )}
+        className="w-12 h-full text-indigo-600 transition-all rounded-lg hover:text-indigo-700 hover:bg-white hover:shadow-sm"
       >
         <Plus className="w-5 h-5" />
       </Button>

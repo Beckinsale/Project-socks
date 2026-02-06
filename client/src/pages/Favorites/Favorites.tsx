@@ -14,46 +14,28 @@ export default function Favorites() {
   const { user } = useOutletContext<{ user: UserType | null }>();
   const [favorites, setFavorites] = useState<FavoritesType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [removedIds, setRemovedIds] = useState<number[]>([]);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const loadFavorites = async () => {
-      if (!user) {
-        navigate('/404', { replace: true });
-      }
-
-      try {
-        const response = await $api.get('/favorites');
-        setFavorites(response.data.data);
-      } catch (error) {
-        console.error('Ошибка загрузки избранного:', error);
-        toast.error('Не удалось загрузить избранное');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadFavorites();
-  }, []);
-
-  const toggleFavorite = async (customSockId: number) => {
-    const isFavorite = !removedIds.includes(customSockId);
+  const loadFavorites = async () => {
+    if (!user) {
+      navigate('/404', { replace: true });
+      return;
+    }
 
     try {
-      if (isFavorite) {
-        await $api.delete(`/favorites/${customSockId}`);
-        setRemovedIds((prev) => [...prev, customSockId]);
-        toast.success('Удалено из избранного');
-      } else {
-        await $api.post('/favorites', { id: customSockId });
-        setRemovedIds((prev) => prev.filter((id) => id !== customSockId));
-        toast.success('Добавлено в избранное');
-      }
+      const response = await $api.get('/favorites');
+      setFavorites(response.data.data);
     } catch (error) {
-      console.error('Ошибка обновления избранного:', error);
-      toast.error('Не удалось обновить избранное');
+      console.error('Ошибка загрузки избранного:', error);
+      toast.error('Не удалось загрузить избранное');
+    } finally {
+      setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    loadFavorites();
+  }, [user]);
 
   if (!user) {
     return (
@@ -66,7 +48,7 @@ export default function Favorites() {
     );
   }
 
-  if (isLoading || !favorites) {
+  if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-white">
         <Loader2 className="w-16 h-16 text-indigo-600 animate-spin" />
@@ -76,12 +58,17 @@ export default function Favorites() {
 
   if (favorites.length === 0) {
     return (
-      <div className="p-10 text-center">
-        <Heart className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-        <h2 className="mb-2 text-2xl font-bold">Избранное пусто</h2>
-        <p className="text-gray-600">
-          Добавляйте понравившиеся носки в избранное
-        </p>
+      <div className="w-full py-10">
+        <h1 className="mb-8 text-3xl font-bold md:text-4xl text-slate-900">
+          Избранное
+        </h1>
+        <div className="p-10 text-center">
+          <Heart className="w-16 h-16 mx-auto mb-4 text-gray-300" />
+          <h2 className="mb-2 text-2xl font-bold">В избранном пока пусто</h2>
+          <p className="text-gray-600">
+            Добавляйте понравившиеся носки в избранное
+          </p>
+        </div>
       </div>
     );
   }
@@ -92,11 +79,9 @@ export default function Favorites() {
         <h1 className="text-3xl font-bold md:text-4xl text-slate-900">
           Избранное
         </h1>
-        {favorites.length - removedIds.length > 0 && (
-          <p className="flex items-center justify-center w-6 h-6 mb-0.5 bg-gray-100 rounded-full cursor-default text-slate-500">
-            {favorites.length - removedIds.length}
-          </p>
-        )}
+        <p className="flex items-center justify-center w-6 h-6 mb-0.5 bg-gray-100 rounded-full cursor-default text-slate-500">
+          {favorites.length}
+        </p>
       </div>
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {favorites.map((favorite) => (
@@ -106,8 +91,13 @@ export default function Favorites() {
           >
             <Share sockId={favorite.customSockId} isBadge={true} />
             <AddToFavorites
-              isFavorite={!removedIds.includes(favorite.customSockId)}
-              favoriteHandler={() => toggleFavorite(favorite.customSockId)}
+              sockId={favorite.customSockId}
+              colorId={favorite.customSock.colorId}
+              patternId={favorite.customSock.patternId}
+              pictureId={favorite.customSock.pictureId}
+              price={favorite.customSock.price}
+              name={favorite.customSock.name}
+              isFavorite={true}
               isBadge={true}
             />
             <Link to={`/create/${favorite.customSockId}`}>
