@@ -37,7 +37,7 @@ export default function Cart() {
   const removeToCart = async (id) => {
     try {
       const response = await $api.delete(`/orders/cart/items/${id}`);
-      if (response.status === 204) {
+      if (response.status === 200) {
         setProducts((prev) => prev.filter((p) => p.id !== id));
         toast.success("Носок удален!");
       }
@@ -49,7 +49,6 @@ export default function Cart() {
 
   const updateToProduct = async (product, event) => {
     try {
-      setIsLoading(true);
 
       if (event === "decrease" && product.quantity <= 1) {
         await removeToCart(product.id);
@@ -79,7 +78,6 @@ export default function Cart() {
   };
 
   const orderToCart = async () => {
-    setIsLoading(true);
     try {
       if (products.length < 1) return toast.error("Корзина пуста!");
 
