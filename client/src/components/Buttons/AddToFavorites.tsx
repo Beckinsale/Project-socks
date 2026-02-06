@@ -6,6 +6,7 @@ import $api from '../../../shared/axios.instance';
 import { toast } from 'sonner';
 import { useOutletContext } from 'react-router-dom';
 import { UserType } from '../../types/auth';
+import { useRefresh } from '@/common/RefreshContext';
 
 export default function AddToFavorites({
   sockId: initialSockId,
@@ -28,6 +29,7 @@ export default function AddToFavorites({
     initialSockId || null,
   );
   const { user } = useOutletContext<{ user: UserType | null }>();
+  const { refreshFavorites } = useRefresh();
 
   useEffect(() => {
     if (externalIsFavorite !== undefined) {
@@ -95,7 +97,7 @@ export default function AddToFavorites({
         const count = socksRes.data.data.length;
 
         const payload = {
-          name: name || `Носок ID #${count + 1}`,
+          name: name || `Носок #${count + 1}`,
           price: price || 990,
           colorId,
           patternId: patternId || null,
@@ -127,6 +129,7 @@ export default function AddToFavorites({
 
       setIsFavorite(newStatus);
       onFavoriteChange?.(newStatus);
+      refreshFavorites();
 
       if (newStatus) {
         toast.success(message || 'Добавлено в избранное');

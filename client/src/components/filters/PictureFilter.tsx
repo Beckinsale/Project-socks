@@ -1,4 +1,4 @@
-import {PictureFilterProps} from '../../types/sock'
+import { PictureFilterProps } from '../../types/sock';
 
 const PictureFilter: React.FC<PictureFilterProps> = ({
   isPicture,
@@ -10,19 +10,19 @@ const PictureFilter: React.FC<PictureFilterProps> = ({
   }
 
   return (
-   <div>
+    <div>
       <h2>3. Выберите картинку</h2>
       <div
         style={{
-          display: "flex",
-          gap: "10px",
+          display: 'flex',
+          gap: '10px',
         }}
       >
         {pictures.map((item) => (
           <button
             key={item.id}
             style={{
-              color: isPicture?.id === item.id ? "#7240dfff"  : "#29313eff",
+              color: isPicture?.id === item.id ? '#7240dfff' : '#29313eff',
               backgroundImage: `url(${item.filename})`,
             }}
             onClick={() => setisPicture(item)}

@@ -94,7 +94,11 @@ export default function Main() {
         </div>
       </div>
       <div className="text-center mb-7">
-        <Badge variant="outline" className="mb-8 cursor-default">
+        <Badge
+          title="Мама сказала, что мы лучшие"
+          variant="outline"
+          className="mb-8 cursor-default"
+        >
           ПОЧЕМУ МЫ?
         </Badge>
         <h3 className="mb-10 text-4xl">

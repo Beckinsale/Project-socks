@@ -25,6 +25,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils.ts';
+import { useRefresh } from '@/common/RefreshContext.tsx';
 
 export default function Profile() {
   const { user, setUser } = useOutletContext<{
@@ -32,6 +34,7 @@ export default function Profile() {
     setUser: (user: UserType | null) => void;
   }>();
   const navigate = useNavigate();
+  const { refreshAll } = useRefresh();
 
   const [data, setData] = useState<{
     history: OrderType[];
@@ -80,7 +83,8 @@ export default function Profile() {
             ? { ...prev, mySave: prev.mySave.filter((s) => s.id !== id) }
             : null,
         );
-        toast.success('Успешно удалено из корзины');
+        toast.success('Удалено из моей коллекции');
+        refreshAll();
       }
     } catch (error) {
       console.error('Ошибка удаления: ', error);
@@ -203,7 +207,11 @@ export default function Profile() {
                   </p>
                   <button
                     onClick={() =>
-                      data?.cart ? navigate('/cart') : navigate('/create')
+                      data?.cart?.some(
+                        (order) => (order.customSocks?.length ?? 0) > 0,
+                      )
+                        ? navigate('/cart')
+                        : navigate('/create')
                     }
                     className="px-6 py-3 font-semibold text-white transition-all bg-indigo-600 shadow-lg rounded-xl hover:bg-indigo-700 shadow-indigo-200"
                   >
@@ -312,9 +320,10 @@ export default function Profile() {
                             sockId={design.id}
                             name={design.name}
                             price={design.price}
-                            colorId={design.colorId}
+                            colorId={design.colorId!}
                             patternId={design.patternId}
                             pictureId={design.pictureId}
+                            className={cn('text-sm rounded-lg h-14')}
                           />
                           <Button
                             onClick={() => deleteSock(design.id)}
