@@ -7,6 +7,7 @@ const cookieConfig = require('../../config/cookie.config');
 const verifyAccessToken = require('../../../middleware/verifyAccessToken');
 const prepareUpdateData = require('../../../utils/prepareUpdateData');
 const verifyProfileOwner = require('../../../middleware/verifyProfileOwner');
+const { Op } = require('sequelize');
 
 router.get('/profile', verifyAccessToken, async (req, res) => {
   const { id: userId } = res.locals.user;
@@ -49,16 +50,19 @@ router.put(
     const { profile } = res.locals;
     const { username, email } = req.body;
 
-    const isExistingEmail = Users.findOne({
+    const isExistingEmail = await Users.findOne({
       where: {
         email,
+        id: {
+          [Op.ne]: profile.id,
+        },
       },
     });
 
     if (isExistingEmail) {
       return res
         .status(400)
-        .json({ message: 'Этот email занят другим пользователем' });
+        .json({ message: 'Этот email уже занят другим пользователем' });
     }
 
     const updateUserData = prepareUpdateData({
