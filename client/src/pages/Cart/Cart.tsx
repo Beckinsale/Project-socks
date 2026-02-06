@@ -23,38 +23,71 @@ export default function Cart() {
       .finally(() => setIsLoading(false));
   }, []);
 
-  const removeToCart = async (id) => {
-    const response = await $api.delete(`/orders/cart/items/${id}`);
+  useEffect(() => {
+    const sum = products.reduce(
+      (acc, product) => acc + (product?.price || 0) * (product?.quantity || 0),
+      0,
+    );
+    setSumCart(sum);
+  }, [products]);
 
-    if (response.status === 204) {
-      setProducts((prev) => prev.filter((p) => p.id !== id));
+  const removeToCart = async (id) => {
+    try {
+      const response = await $api.delete(`/orders/cart/items/${id}`);
+      if (response.status === 204) {
+        setProducts((prev) => prev.filter((p) => p.id !== id));
+      }
+    } catch (error) {
+      console.error("Ошибка удаления: ", error);
     }
   };
 
-  useEffect(()=>{
-    const sum = products.reduce((acc, product) => acc + (product?.price * product?.quantity), 0)
-    setSumCart(sum)
-  },[products])
-
-  const updateToProduct = async (product) => {
+  const updateToProduct = async (product, event) => {
     try {
-      const response = await $api.delete(`/orders/cart/items/${product.id}`);
+      setIsLoading(true);
+
+      if (event === "decrease" && product.quantity <= 1) {
+        await removeToCart(product.id);
+        return;
+      }
+
+      const response = await $api.put(
+        `/orders/cart/items/${product.id}`,
+        event,
+      );
 
       if (response.status === 204) {
-        setProducts((prev) => prev.filter((p) => p.id !== product.id));
+        setProducts((prev) =>
+          prev.map((p) =>
+            p.id === product.id
+              ? { ...p, quantity: p.quantity + (event === "increase" ? 1 : -1) }
+              : p,
+          ),
+        );
       }
     } catch (error) {
-      console.error("Ошибка: ", error);
+      console.error("Ошибка обновления: ", error);
     } finally {
       setIsLoading(false);
     }
   };
 
   const orderToCart = async () => {
-    const response = await $api.post(`/orders`);
+    setIsLoading(true);
+    try {
+      const response = await $api.post("/orders", {
+        products: products,
+        totalSum: sumCart,
+        email: user.email,
+      });
 
-    if (response.status === 204) {
-      setProducts([]);
+      if (response.status === 200 || response.status === 201) {
+        setProducts([]);
+      }
+    } catch (error) {
+      console.error("Ошибка: ", error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -98,23 +131,30 @@ export default function Cart() {
                 </h2>
                 <div className="w-3 h-3 rounded-full border border-[#D1D5DC] bg-[#3357FF]" />
                 <h2 className="text-[#6A7282] font-inter text-sm font-normal leading-5 tracking-[-0.15px]">
-                  Узор: {product?.pattern?.name}, Картинка: {product?.picture?.name}
+                  Узор: {product?.pattern?.name}, Картинка:{" "}
+                  {product?.picture?.name}
                 </h2>
               </div>
 
               <div className="flex items-end justify-between flex-1 w-full">
                 <div className="flex w-[72.57px] h-[26px] items-center shrink-0 rounded-lg border border-[#D1D5DC]">
-                 <button className="flex items-center justify-center w-6 h-6 shrink-0">
-  -
-</button>
+                  <button
+                    className="flex items-center justify-center w-6 h-6 shrink-0"
+                    onClick={() => updateToProduct(product, "decrease")}
+                  >
+                    -
+                  </button>
 
-<div className="flex w-[22.57px] pr-[7.57px] pl-2 justify-center items-center shrink-0 text-[#0F172B] font-inter text-sm font-medium leading-5 tracking-[-0.15px]">
-  {product?.quantity ? product?.quantity : 1}
-</div>
+                  <div className="flex w-[22.57px] pr-[7.57px] pl-2 justify-center items-center shrink-0 text-[#0F172B] font-inter text-sm font-medium leading-5 tracking-[-0.15px]">
+                    {product?.quantity ? product?.quantity : 1}
+                  </div>
 
-<button className="flex items-center justify-center flex-1 h-6">
-  +
-</button>
+                  <button
+                    className="flex items-center justify-center flex-1 h-6"
+                    onClick={() => updateToProduct(product, "increase")}
+                  >
+                    +
+                  </button>
                 </div>
                 <button
                   onClick={() => removeToCart(product.id)}
