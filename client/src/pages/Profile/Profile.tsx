@@ -11,38 +11,52 @@ import {
 import { toast } from 'sonner';
 import $api from '../../../shared/axios.instance.ts';
 import { UserType } from '../../types/auth.ts';
-import ModalP from '../../components/Profile/ModalP.tsx';
 import ProfileForm from '../../components/Profile/ProfileForm.tsx';
 import { OrderType, SavedDesignType } from '@/types/sock.ts';
 import AddToCart from '@/components/Buttons/AddToCart.tsx';
 import Share from '@/components/Buttons/Share.tsx';
 import AddToFavorites from '@/components/Buttons/AddToFavorites.tsx';
 import Sock from '@/components/customSock/Sock.tsx';
+import { Button } from '@/components/ui/button.tsx';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 
 export default function Profile() {
-  const { user } = useOutletContext<{ user: UserType | null }>();
+  const { user, setUser } = useOutletContext<{
+    user: UserType | null;
+    setUser: (user: UserType | null) => void;
+  }>();
   const navigate = useNavigate();
 
   const [data, setData] = useState<{
     history: OrderType[];
     mySave: SavedDesignType[];
+    cart: OrderType[];
   } | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [modal, setModal] = useState(false);
+  const [modal, setModal] = useState<boolean>(false);
+  const [serverError, setServerError] = useState<string>('');
 
   useEffect(() => {
     const getData = async (): Promise<void> => {
       if (!user) return;
 
       try {
-        const [historyRes, mySaveRes] = await Promise.all([
+        const [historyRes, mySockRes, cartRes] = await Promise.all([
           $api.get('/orders'),
           $api.get('/socks'),
+          $api.get('/orders/cart'),
         ]);
 
         setData({
           history: historyRes.data.data,
-          mySave: mySaveRes.data.data,
+          mySave: mySockRes.data.data,
+          cart: cartRes.data.data,
         });
       } catch (error: any) {
         console.error('Ошибка загрузки данных: ', error);
@@ -66,28 +80,39 @@ export default function Profile() {
             ? { ...prev, mySave: prev.mySave.filter((s) => s.id !== id) }
             : null,
         );
-        toast.success('Носок удален');
+        toast.success('Успешно удалено из корзины');
       }
     } catch (error) {
       console.error('Ошибка удаления: ', error);
-      toast.error('Ошибка при удалении носка');
+      toast.error('Ошибка при удалении');
     }
   };
 
   const updateProfile = async (upProfile: any) => {
     if (!user) return;
     setIsLoading(true);
+    setServerError('');
     try {
-      const response = await $api.put(`/user/${user.id}`, upProfile);
+      const response = await $api.put(`/user/profile/${user.id}`, upProfile);
       if (response.status === 204 || response.status === 200) {
         toast.success('Профиль обновлен');
+        const updatedUser = response.data.data.user;
+        if (updatedUser && updatedUser.id) {
+          setUser(updatedUser);
+        }
+        setModal(false);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Ошибка обновления: ', error);
-      toast.error('Ошибка при обновлении профиля');
+      const message = error.response?.data?.message;
+
+      if (message) {
+        setServerError(message);
+      } else {
+        toast.error('Ошибка при обновлении профиля');
+      }
     } finally {
       setIsLoading(false);
-      setModal(false);
     }
   };
 
@@ -147,11 +172,10 @@ export default function Profile() {
                             {order.name || `Заказ #${order.id}`}
                           </p>
                           <p className="text-sm text-slate-500">
-                            {order.createdAt
-                              ? new Date(order.createdAt).toLocaleDateString(
-                                  'ru-RU',
-                                )
-                              : new Date().toLocaleDateString('ru-RU')}
+                            {order.createdAt &&
+                              new Date(order.createdAt).toLocaleDateString(
+                                'ru-RU',
+                              )}
                           </p>
                         </div>
                       </div>
@@ -178,7 +202,9 @@ export default function Profile() {
                     Заказов пока нет
                   </p>
                   <button
-                    onClick={() => navigate('/create')}
+                    onClick={() =>
+                      data?.cart ? navigate('/cart') : navigate('/create')
+                    }
                     className="px-6 py-3 font-semibold text-white transition-all bg-indigo-600 shadow-lg rounded-xl hover:bg-indigo-700 shadow-indigo-200"
                   >
                     Сделать заказ
@@ -281,7 +307,7 @@ export default function Profile() {
                             </div>
                           )}
                         </div>
-                        <div className="flex flex-col items-center justify-between w-full gap-3 pt-4 mt-auto border-t sm:flex-row">
+                        <div className="flex flex-col items-center justify-between w-full gap-3 pt-4 mt-auto border-t">
                           <AddToCart
                             sockId={design.id}
                             name={design.name}
@@ -290,12 +316,12 @@ export default function Profile() {
                             patternId={design.patternId}
                             pictureId={design.pictureId}
                           />
-                          <button
+                          <Button
                             onClick={() => deleteSock(design.id)}
-                            className="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-red-600 transition-colors bg-white border border-red-200 rounded-lg sm:w-auto hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                            className="flex items-center justify-center w-full px-4 py-2 text-sm font-medium text-red-600 transition-colors bg-white border border-red-200 rounded-lg hover:bg-red-50"
                           >
                             Удалить
-                          </button>
+                          </Button>
                         </div>
                       </div>
                     </div>
@@ -307,7 +333,7 @@ export default function Profile() {
                     <Layout className="w-8 h-8 text-gray-300" />
                   </div>
                   <p className="text-lg font-medium text-slate-900">
-                    Нет покупок
+                    Нет сохраненных коллекций
                   </p>
                 </div>
               )}
@@ -317,7 +343,7 @@ export default function Profile() {
         <div className="order-1 lg:col-span-4 lg:order-2">
           <div className="sticky p-6 bg-white border border-gray-200 shadow-sm top-6 rounded-2xl lg:p-8">
             <div className="flex flex-col items-center text-center">
-              <div className="flex items-center justify-center w-24 h-24 mb-4 text-3xl font-bold text-indigo-600 bg-indigo-100 rounded-full ring-4 ring-indigo-50">
+              <div className="flex items-center justify-center w-24 h-24 mb-4 text-3xl font-bold text-indigo-600 bg-indigo-100 rounded-full">
                 {user.username?.charAt(0).toUpperCase() || 'U'}
               </div>
               <h2 className="mb-1 text-2xl font-bold text-slate-900">
@@ -328,17 +354,18 @@ export default function Profile() {
                 <span className="text-sm">{user.email}</span>
               </div>
               <div className="w-full my-4 border-t border-gray-100"></div>
-              <div className="w-full space-y-4">
+              {formattedDate && (
                 <div className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2 text-slate-500">
                     <Calendar className="w-4 h-4" />
-                    <span>Дата регистрации</span>
+                    <span>Дата регистрации:&nbsp;&nbsp;</span>
                   </div>
                   <span className="font-medium text-slate-900">
                     {formattedDate}
                   </span>
                 </div>
-              </div>
+              )}
+              <div className="w-full space-y-4"></div>
               <button
                 onClick={() => setModal(true)}
                 className="flex items-center justify-center w-full gap-2 px-4 py-3 mt-8 font-medium transition-all border border-gray-200 rounded-xl text-slate-700 hover:bg-gray-50 hover:text-indigo-600 hover:border-indigo-200"
@@ -349,13 +376,22 @@ export default function Profile() {
           </div>
         </div>
       </div>
-      <ModalP visible={modal} setVisible={setModal}>
-        <ProfileForm
-          update={updateProfile}
-          initProfile={user}
-          setModal={setModal}
-        />
-      </ModalP>
+      <Dialog open={modal} onOpenChange={setModal}>
+        <DialogContent className="sm:max-w-106.25 bg-white">
+          <DialogHeader>
+            <DialogTitle>Редактирование профиля</DialogTitle>
+            <DialogDescription>
+              Вы можете обновить имя пользователя и почту
+            </DialogDescription>
+          </DialogHeader>
+          <ProfileForm
+            update={updateProfile}
+            initProfile={user}
+            setModal={setModal}
+            serverError={serverError}
+          />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

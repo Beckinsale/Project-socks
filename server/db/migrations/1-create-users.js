@@ -23,7 +23,7 @@ module.exports = {
         type: Sequelize.STRING,
       },
       refToken: {
-        type: Sequelize.STRING,
+        type: Sequelize.TEXT,
       },
       createdAt: {
         allowNull: false,

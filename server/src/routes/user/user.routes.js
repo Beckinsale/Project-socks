@@ -5,6 +5,8 @@ const { Users, Orders, CustomSocks } = require('../../../db/models');
 const createToken = require('../../../utils/generateToken');
 const cookieConfig = require('../../config/cookie.config');
 const verifyAccessToken = require('../../../middleware/verifyAccessToken');
+const prepareUpdateData = require('../../../utils/prepareUpdateData');
+const verifyProfileOwner = require('../../../middleware/verifyProfileOwner');
 
 router.get('/profile', verifyAccessToken, async (req, res) => {
   const { id: userId } = res.locals.user;
@@ -24,6 +26,8 @@ router.get('/profile', verifyAccessToken, async (req, res) => {
       raw: true,
     });
 
+    console.log(user);
+
     res.status(200).json({
       data: {
         orders,
@@ -36,6 +40,42 @@ router.get('/profile', verifyAccessToken, async (req, res) => {
     res.status(500).json({ message: 'Ошибка получения профиля' });
   }
 });
+
+router.put(
+  '/profile/:id',
+  verifyAccessToken,
+  verifyProfileOwner,
+  async (req, res) => {
+    const { profile } = res.locals;
+    const { username, email } = req.body;
+
+    const isExistingEmail = Users.findOne({
+      where: {
+        email,
+      },
+    });
+
+    if (isExistingEmail) {
+      return res
+        .status(400)
+        .json({ message: 'Этот email занят другим пользователем' });
+    }
+
+    const updateUserData = prepareUpdateData({
+      username,
+      email,
+    });
+
+    try {
+      const updatedUser = await profile.update(updateUserData);
+
+      res.status(200).json({ data: { user: updatedUser } });
+    } catch (err) {
+      console.error(`error ${req.method} ${req.path} `, err);
+      res.status(500).json({ message: 'Ошибка обновления профиля' });
+    }
+  },
+);
 
 router.get('/', verifyAccessToken, (_, res) => {
   const { user } = res.locals;
@@ -75,7 +115,7 @@ router.post('/register', async (req, res) => {
     });
   } catch (error) {
     console.log('Упал эндпоинд /register', error);
-    res.status(500).send('Упал эндпоинд /register, извините');
+    res.status(500).send('Ошибка сервера, извините');
   }
 });
 
@@ -115,7 +155,7 @@ router.post('/login', async (req, res) => {
       .json({ message: 'Авторизация успешна', user: sendUser, accessToken });
   } catch (error) {
     console.log('Упал эндпоинд login', error);
-    res.status(500).json({ message: 'Упал эндпоинд login' });
+    res.status(500).json({ message: 'Ошибка сервера, извините' });
   }
 });
 

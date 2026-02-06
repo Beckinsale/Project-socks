@@ -39,11 +39,11 @@ export default function Cart() {
       const response = await $api.delete(`/orders/cart/items/${id}`);
       if (response.status === 200) {
         setProducts((prev) => prev.filter((p) => p.id !== id));
-        toast.success("Носок удален!");
+        toast.success("Успешно удалено из корзины");
       }
     } catch (error) {
       console.error("Ошибка удаления: ", error);
-      toast.success("Ошибка удаления!");
+      toast.success("Ошибка удаления");
     }
   };
 

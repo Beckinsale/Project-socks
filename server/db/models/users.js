@@ -21,7 +21,6 @@ module.exports = (sequelize, DataTypes) => {
 
     toJSON() {
       const attributes = { ...this.get() };
-      delete attributes.createdAt;
       delete attributes.updatedAt;
       delete attributes.password;
       delete attributes.refToken;
@@ -33,7 +32,7 @@ module.exports = (sequelize, DataTypes) => {
       username: DataTypes.STRING,
       email: DataTypes.STRING,
       password: DataTypes.STRING,
-      refToken: DataTypes.STRING,
+      refToken: DataTypes.TEXT,
     },
     {
       sequelize,

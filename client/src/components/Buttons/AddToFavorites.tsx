@@ -170,9 +170,9 @@ export default function AddToFavorites({
     <Button
       variant="outline"
       className={cn(
-        'flex shrink-0 h-14 w-full sm:w-14 rounded-xl border-gray-200 select-none  text-md transition-all',
+        'flex shrink-0 h-14 w-full sm:w-14 rounded-xl border-gray-200 select-none text-slate-600 text-md transition-all',
         isFavorite &&
-          'text-red-500 bg-red-50 border-red-200 hover:bg-red-100 hover:text-red-500',
+          'text-red-500  border-red-200 hover:bg-red-100 hover:text-red-500',
         className,
       )}
       onClick={toggleHandler}
@@ -182,7 +182,12 @@ export default function AddToFavorites({
       {isLoading ? (
         <Loader2 className="animate-spin" />
       ) : (
-        <Heart className={cn('w-5 h-5', isFavorite && 'fill-current')} />
+        <Heart
+          className={cn(
+            'w-5 h-5',
+            isFavorite && 'fill-red-500 text-red-500 border-red-500',
+          )}
+        />
       )}
       <span className="ml-2 sm:hidden">
         {isFavorite ? 'В избранном' : 'В избранное'}
