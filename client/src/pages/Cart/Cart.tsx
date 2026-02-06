@@ -118,7 +118,7 @@ export default function Cart() {
 
   if (socks.length === 0) {
     return (
-      <div className="w-full px-4 py-10 mx-auto max-w-7xl md:px-6">
+      <div className="w-full py-10">
         <h1 className="mb-8 text-3xl font-bold md:text-4xl text-slate-900">
           Корзина
         </h1>
@@ -127,7 +127,7 @@ export default function Cart() {
             <ShoppingBag className="w-12 h-12 text-gray-300" />
           </div>
           <h2 className="mb-2 text-2xl font-bold text-slate-900">
-            Корзина пуста
+            В корзине пока пусто
           </h2>
           <p className="max-w-md mb-8 text-slate-500">
             Похоже, вы еще ничего не добавили. Вам предоставился шанс создать

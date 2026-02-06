@@ -10,6 +10,7 @@ import AddToCartButton from '@/components/Buttons/AddToCart.tsx';
 import AddToFavorites from '@/components/Buttons/AddToFavorites.tsx';
 import Share from '@/components/Buttons/Share.tsx';
 import { useRefresh } from '@/common/RefreshContext.tsx';
+import { Button } from '@/components/ui/button.tsx';
 
 export default function Favorites() {
   const { user } = useOutletContext<{ user: UserType | null }>();
@@ -64,12 +65,23 @@ export default function Favorites() {
         <h1 className="mb-8 text-3xl font-bold md:text-4xl text-slate-900">
           Избранное
         </h1>
-        <div className="p-10 text-center">
-          <Heart className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-          <h2 className="mb-2 text-2xl font-bold">В избранном пока пусто</h2>
-          <p className="text-gray-600">
-            Добавляйте понравившиеся носки в избранное. Ну, пожалуйста 🥺
+        <div className="flex flex-col items-center justify-center p-10 text-center bg-white border border-gray-200 shadow-sm rounded-xl min-h-100">
+          <div className="p-4 mb-4 rounded-full bg-gray-50">
+            <Heart className="w-12 h-12 text-gray-300" />
+          </div>
+          <h2 className="mb-2 text-2xl font-bold text-slate-900">
+            В избранном пока пусто
+          </h2>
+          <p className="max-w-md mb-8 text-slate-500">
+            Добавляйте понравившиеся носки в избранное. Устраивайтесь поудобнее
+            😎
           </p>
+          <Button
+            onClick={() => navigate('/create')}
+            className="px-8 py-6 text-lg text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl"
+          >
+            Перейти к созданию
+          </Button>
         </div>
       </div>
     );

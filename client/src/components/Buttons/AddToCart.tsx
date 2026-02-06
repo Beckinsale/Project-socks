@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils';
 import $api from '../../../shared/axios.instance';
 import { toast } from 'sonner';
 import { useRefresh } from '@/common/RefreshContext';
+import { UserType } from '@/types/auth';
+import { useOutletContext } from 'react-router-dom';
 
 interface AddToCartProps {
   sockId?: number | null;
@@ -39,6 +41,7 @@ export default function AddToCart({
   );
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { refreshCart } = useRefresh();
+  const { user } = useOutletContext<{ user: UserType | null }>();
 
   useEffect(() => {
     if (initialQuantity > 0 && initialSockId) {
@@ -102,6 +105,11 @@ export default function AddToCart({
   }, [initialQuantity]);
 
   const addToCartHandler = async () => {
+    if (!user) {
+      toast.error('Нужна авторизация');
+      return;
+    }
+
     setIsLoading(true);
     try {
       let finalName = name;
