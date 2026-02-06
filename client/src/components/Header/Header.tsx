@@ -1,6 +1,6 @@
-import { Dispatch, SetStateAction, useState } from 'react';
-import { UserType } from '@/types/auth';
-import { Link, useNavigate } from 'react-router-dom';
+import { Dispatch, SetStateAction, useState } from "react";
+import { UserType } from "@/types/auth";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Heart,
   ShoppingCart,
@@ -10,13 +10,12 @@ import {
   Settings,
   LogIn,
   UserPlus,
-  Sparkles,
-} from 'lucide-react';
+} from "lucide-react";
 
-import $api, { setAccessToken } from '../../../shared/axios.instance';
+import $api, { setAccessToken } from "../../../shared/axios.instance";
 
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +23,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+} from "@/components/ui/dropdown-menu";
 
 interface HeaderProps {
   user: UserType | null;
@@ -37,30 +36,25 @@ export default function Header({ user, setUser }: HeaderProps) {
 
   const logoutHandler = async () => {
     try {
-      await $api.post('/user/logout');
+      await $api.post("/user/logout");
       setUser(null);
-      setAccessToken('');
-      navigate('/');
+      setAccessToken("");
+      navigate("/");
     } catch (error) {
       console.log(error);
     }
   };
 
-  const navLinks = [{ href: '/create', label: 'Создать носок' }];
+  const navLinks = [{ href: "/create", label: "Создать носок" }];
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
       <div className="container flex items-center justify-between w-full h-16 px-4 mx-auto max-w-7xl md:px-14 ">
-  
-    <Link to="/" className="flex items-center gap-3 group">
-      <div className="relative">
-        <div className="absolute -inset-1 bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg blur opacity-25 group-hover:opacity-75 transition duration-1000 group-hover:duration-200"></div>
-        <span className="text-3xl font-black tracking-tighter text-purple-600 uppercase relative">
-          Socky
-        </span>
-      </div>
-      <Sparkles className="w-6 h-6 text-purple-500 group-hover:text-pink-500 transition-colors" />
-    </Link> 
+        <Link to="/" className="flex items-center gap-3">
+          <span className="text-3xl font-black tracking-tighter text-purple-600 uppercase">
+            Socky
+          </span>
+        </Link>
         <nav className="items-center hidden gap-8 text-sm font-medium md:flex text-muted-foreground">
           {navLinks.map((link) => (
             <Link
@@ -79,7 +73,7 @@ export default function Header({ user, setUser }: HeaderProps) {
                 variant="ghost"
                 size="icon"
                 className="cursor-pointer text-muted-foreground hover:text-purple-600"
-                onClick={() => navigate('/favorites')}
+                onClick={() => navigate("/favorites")}
               >
                 <Heart className="w-5 h-5" />
                 <span className="sr-only">Избранное</span>
@@ -88,7 +82,7 @@ export default function Header({ user, setUser }: HeaderProps) {
                 variant="ghost"
                 size="icon"
                 className="cursor-pointer text-muted-foreground hover:text-purple-600"
-                onClick={() => navigate('/cart')}
+                onClick={() => navigate("/cart")}
               >
                 <ShoppingCart className="w-5 h-5" />
                 <span className="sr-only">Корзина</span>
@@ -106,7 +100,7 @@ export default function Header({ user, setUser }: HeaderProps) {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
                   <DropdownMenuLabel className="flex items-center w-full text-center text-md">
-                    <User className="w-4 h-4 mr-4" />{' '}
+                    <User className="w-4 h-4 mr-4" />{" "}
                     <span>{user.username}</span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
