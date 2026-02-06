@@ -129,7 +129,10 @@ export default function Cart() {
                 <h2 className="text-[#6A7282] font-inter text-sm font-normal leading-5 tracking-[-0.15px]">
                   Цвет:
                 </h2>
-                <div className="w-3 h-3 rounded-full border border-[#D1D5DC] bg-[#3357FF]" />
+                <div
+                  className="w-3 h-3 rounded-full border border-[#D1D5DC]"
+                  style={{ backgroundColor: product?.color?.code }}
+                />
                 <h2 className="text-[#6A7282] font-inter text-sm font-normal leading-5 tracking-[-0.15px]">
                   Узор: {product?.pattern?.name}, Картинка:{" "}
                   {product?.picture?.name}
