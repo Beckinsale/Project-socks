@@ -99,6 +99,7 @@ export default function Cart() {
     }
   };
 
+  
   if (isLoading) {
     return <div>Загрузка...</div>;
   }

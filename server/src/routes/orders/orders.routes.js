@@ -5,6 +5,7 @@ const verifyAccessToken = require('../../../middleware/verifyAccessToken');
 const loadCart = require('../../../middleware/loadCart');
 const loadCartItem = require('../../../middleware/loadCartItem');
 const validateNumbers = require('../../../middleware/validateNumbers');
+const EmailSend = require('../../../servise/mailSend')
 
 router.get('/', verifyAccessToken, async (req, res) => {
   const { id: userId } = res.locals.user;
@@ -93,6 +94,7 @@ router.get('/cart', verifyAccessToken, async (req, res) => {
 router.post('/', verifyAccessToken, loadCart, async (req, res) => {
   const cart = res.locals.cart;
 
+
   try {
     const socksCount = await CustomSocks.count({
       where: { orderId: cart.id },
@@ -103,6 +105,8 @@ router.post('/', verifyAccessToken, loadCart, async (req, res) => {
         error: 'Корзина пуста. Добавьте товары перед оформлением.',
       });
     }
+
+    await EmailSend.send(cart.id);
 
     await cart.update({
       status: 'paid',
