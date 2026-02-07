@@ -106,7 +106,7 @@ export default function Favorites() {
             <Share sockId={favorite.customSockId} isBadge={true} />
             <AddToFavorites
               sockId={favorite.customSockId}
-              colorId={favorite.customSock.colorId}
+              colorId={favorite.customSock.colorId!}
               patternId={favorite.customSock.patternId}
               pictureId={favorite.customSock.pictureId}
               price={favorite.customSock.price}
@@ -182,7 +182,7 @@ export default function Favorites() {
                   sockId={favorite.customSockId}
                   name={favorite.customSock.name}
                   price={favorite.customSock.price}
-                  colorId={favorite.customSock.colorId}
+                  colorId={favorite.customSock.colorId!}
                   patternId={favorite.customSock.patternId}
                   pictureId={favorite.customSock.pictureId}
                 />
