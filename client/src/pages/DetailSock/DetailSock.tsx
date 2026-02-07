@@ -114,13 +114,13 @@ export default function DetailSock() {
                 sockId={sock.id}
                 name={sock.name}
                 price={sock.price}
-                colorId={sock.colorId}
+                colorId={sock.colorId!}
                 patternId={sock.patternId}
                 pictureId={sock.pictureId}
               />
               <AddToFavorites
                 sockId={sock.id}
-                colorId={sock.colorId}
+                colorId={sock.colorId!}
                 patternId={sock.patternId}
                 pictureId={sock.pictureId}
                 price={sock.price}

@@ -8,6 +8,19 @@ import { useOutletContext } from 'react-router-dom';
 import { UserType } from '../../types/auth';
 import { useRefresh } from '@/common/RefreshContext';
 
+interface AddToFavoritesProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  sockId?: number | null;
+  isFavorite?: boolean;
+  onFavoriteChange?: (isFavorite: boolean) => void;
+  isBadge?: boolean;
+  className?: string;
+  colorId?: number;
+  patternId?: number | null;
+  pictureId?: number | null;
+  price?: number;
+  name?: string;
+}
+
 export default function AddToFavorites({
   sockId: initialSockId,
   isFavorite: externalIsFavorite,
@@ -20,7 +33,7 @@ export default function AddToFavorites({
   price,
   name,
   ...props
-}: any) {
+}: AddToFavoritesProps) {
   const [isFavorite, setIsFavorite] = useState<boolean>(
     externalIsFavorite || false,
   );

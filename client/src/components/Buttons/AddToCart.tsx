@@ -8,7 +8,7 @@ import { useRefresh } from '@/common/RefreshContext';
 import { UserType } from '@/types/auth';
 import { useOutletContext } from 'react-router-dom';
 
-interface AddToCartProps {
+interface AddToCartProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   sockId?: number | null;
   name?: string;
   price?: number;
@@ -19,7 +19,6 @@ interface AddToCartProps {
   onQuantityChange?: (newQuantity: number, newId?: number | null) => void;
   className?: string;
   children?: React.ReactNode;
-  [key: string]: any;
 }
 
 export default function AddToCart({

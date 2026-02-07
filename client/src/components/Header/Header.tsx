@@ -1,6 +1,6 @@
-import { Dispatch, SetStateAction, useState } from "react";
-import { UserType } from "@/types/auth";
-import { Link, useNavigate } from "react-router-dom";
+import { Dispatch, SetStateAction, useState } from 'react';
+import { UserType } from '@/types/auth';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Heart,
   ShoppingCart,
@@ -10,12 +10,12 @@ import {
   Settings,
   LogIn,
   UserPlus,
-} from "lucide-react";
+} from 'lucide-react';
 
-import $api, { setAccessToken } from "../../../shared/axios.instance";
+import $api, { setAccessToken } from '../../../shared/axios.instance';
 
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -38,22 +38,21 @@ export default function Header({ user, setUser }: HeaderProps) {
 
   const logoutHandler = async () => {
     try {
-      await $api.post("/user/logout");
+      await $api.post('/user/logout');
       setUser(null);
-      setAccessToken("");
-      navigate("/");
+      setAccessToken('');
+      navigate('/');
     } catch (error) {
       console.log(error);
     }
   };
 
-  const navLinks = [{ href: "/create", label: "Создать носок" }];
+  const navLinks = [{ href: '/create', label: 'Создать свой дизайн' }];
 
   return (
     <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
       <div className="container flex items-center justify-between w-full h-16 px-4 mx-auto max-w-7xl md:px-14 ">
-  
-    <Link to="/" className="flex items-center gap-3">
+        <Link to="/" className="flex items-center gap-3">
           <span className="text-3xl font-black tracking-tighter text-purple-600 uppercase">
             Socky
           </span>

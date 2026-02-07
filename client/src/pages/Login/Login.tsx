@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, FormEvent } from "react";
 import { useNavigate, useOutletContext } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,33 +11,34 @@ import {
 } from "@/components/ui/card";
 import { Eye, EyeOff } from "lucide-react";
 import $api, { setAccessToken } from "../../../shared/axios.instance";
-import { Label } from "@radix-ui/react-dropdown-menu";
-import { Input } from "@mui/material";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { UserType } from "@/types/auth";
 
 export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
-  const { setUser } = useOutletContext();
+  const { setUser } = useOutletContext<{ setUser: (user: UserType | null) => void }>();
 
-  const loginHandler = async (e) => {
+  const loginHandler = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setErrors({});
 
-    const formData = new FormData(e.target);
+    const formData = new FormData(e.currentTarget);
     const data = Object.fromEntries(formData);
 
-    const newErrors = {};
+    const newErrors: Record<string, string> = {};
 
-    if (!data.email || data.email.trim() === "") {
+    if (!data.email || typeof data.email !== "string" || data.email.trim() === "") {
       newErrors.email = "Email не может быть пустым";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
       newErrors.email = "Некорректный формат Email";
     }
 
-    if (!data.password || data.password.trim() === "") {
+    if (!data.password || typeof data.password !== "string" || data.password.trim() === "") {
       newErrors.password = "Пароль не может быть пустым";
     }
 
@@ -54,7 +55,7 @@ export default function Login() {
         setUser(response.data.user);
         navigate("/profile");
       }
-    } catch (error) {
+    } catch (error: any) {
       if (error.response && error.response.data) {
         setErrors(error.response.data);
       } else {
