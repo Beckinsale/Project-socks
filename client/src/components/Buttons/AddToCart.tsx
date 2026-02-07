@@ -166,7 +166,7 @@ export default function AddToCart({
         );
         if (response.status === 200 || response.status === 204) {
           setQuantity(0);
-          onQuantityChange?.(0, null); // Сбрасываем ID, так как носок в БД удален
+          onQuantityChange?.(0, null);
           setActiveSockId(null);
         }
       } else {
