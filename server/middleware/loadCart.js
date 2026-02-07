@@ -14,6 +14,20 @@ async function loadCart(req, res, next) {
       include: [
         {
           association: 'customSocks',
+          include: [
+            {
+              association: 'pattern',
+              attributes: ['name'],
+            },
+            {
+              association: 'picture',
+              attributes: ['name'],
+            },
+            {
+              association: 'color',
+              attributes: ['name'],
+            },
+          ]
         },
       ],
     });

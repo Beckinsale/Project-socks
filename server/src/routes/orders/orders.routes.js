@@ -107,7 +107,20 @@ router.post('/', verifyAccessToken, loadCart, async (req, res) => {
       });
     }
 
-    await EmailSend.send(cart.id);
+
+    const dataESend = {
+  orderId: cart.id,
+  items: cart.customSocks.map(el => ({
+    name: el.dataValues.name,
+    price: el.dataValues.price,
+    quantity: el.dataValues.quantity,
+    color: el.color?.dataValues?.name,
+    pattern: el.pattern?.dataValues?.name,
+    picture: el.picture?.dataValues?.name
+  }))
+}
+
+    await EmailSend.send(dataESend);
 
     await cart.update({
       status: 'paid',
