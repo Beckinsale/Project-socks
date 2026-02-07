@@ -1,0 +1,2 @@
+export const getPatternUrl = (filename: string | null) => filename ? `/patterns/${filename}` : null;
+export const getPictureUrl = (filename: string | null) => filename ? `/pictures/${filename}` : null;
