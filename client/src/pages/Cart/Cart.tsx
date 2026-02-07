@@ -37,7 +37,7 @@ export default function Cart() {
             )
             .flat();
 
-          setSocks(allSocks);
+          setSocks(allSocks.reverse());
         }
       })
       .catch((err) => {
