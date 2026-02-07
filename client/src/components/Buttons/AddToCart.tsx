@@ -111,8 +111,8 @@ export default function AddToCart({
     setIsLoading(true);
     try {
       const socksResponse = await $api.get('/socks');
-      const lastSockId = socksResponse.data.data.reverse().at(-1)?.id || 0;
-      const finalName = `Носок #${lastSockId + 1}` || name;
+      const lastId = socksResponse.data.data[0]?.id || 0;
+      const finalName = `Носок #${lastId + 1}`;
 
       const payload = {
         name: finalName,
@@ -170,7 +170,8 @@ export default function AddToCart({
         );
         if (response.status === 200 || response.status === 204) {
           setQuantity(0);
-          onQuantityChange?.(0, activeSockId);
+          onQuantityChange?.(0, null); // Сбрасываем ID, так как носок в БД удален
+          setActiveSockId(null);
         }
       } else {
         const response = await $api.put(`/orders/cart/items/${activeSockId}`, {

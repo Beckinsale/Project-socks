@@ -84,6 +84,10 @@ export default function AddToFavorites({
           );
           setIsFavorite(isFav);
           onFavoriteChange?.(isFav);
+        } else {
+          setActiveSockId(null);
+          setIsFavorite(false);
+          onFavoriteChange?.(false);
         }
       } catch (error) {
         console.error('Ошибка проверки избранного:', error);
@@ -97,24 +101,30 @@ export default function AddToFavorites({
 
   const toggleHandler = async (e: React.MouseEvent) => {
     e.preventDefault();
+
     e.stopPropagation();
 
     if (!user) {
       toast.error('Нужна авторизация');
+
       return;
     }
 
     const previousFavoriteStatus = isFavorite;
     const previousSockId = activeSockId;
+    const newStatus = !previousFavoriteStatus;
+    setIsFavorite(newStatus);
+    onFavoriteChange?.(newStatus);
 
     try {
       let currentId = activeSockId;
 
-      if (!currentId && colorId !== undefined) {
+      const ensureSockExists = async () => {
         setIsLoading(true);
+
         const socksResponse = await $api.get('/socks');
-        const lastSockId = socksResponse.data.data.reverse().at(-1)?.id || 0;
-        const finalName = `Носок #${lastSockId + 1}`;
+        const lastId = socksResponse.data.data[0]?.id || 0;
+        const finalName = `Носок #${lastId + 1}`;
 
         const payload = {
           name: finalName,
@@ -125,35 +135,59 @@ export default function AddToFavorites({
         };
 
         const createRes = await $api.post('/socks', payload);
-        currentId = createRes.data.data.id;
-        setActiveSockId(currentId);
+        const newId = createRes.data.data.id;
+
+        setActiveSockId(newId);
         setIsLoading(false);
+
+        return newId;
+      };
+
+      if (!currentId && colorId !== undefined) {
+        currentId = await ensureSockExists();
       }
 
       if (!currentId) {
-        toast.error('Не удалось определить носок');
-        return;
+        throw new Error('Не удалось определить ID носка');
       }
 
-      const newStatus = !previousFavoriteStatus;
-      setIsFavorite(newStatus);
-      onFavoriteChange?.(newStatus);
+      const performToggle = async (id: number) => {
+        const response = await $api.post('/favorites', { id });
 
-      const response = await $api.post('/favorites', { id: currentId });
-      const { isFavorite: serverStatus, message } = response.data;
+        return response.data;
+      };
 
-      if (serverStatus !== newStatus) {
-        setIsFavorite(serverStatus);
-        onFavoriteChange?.(serverStatus);
+      try {
+        const data = await performToggle(currentId);
+
+        if (data.isFavorite !== newStatus) {
+          setIsFavorite(data.isFavorite);
+          onFavoriteChange?.(data.isFavorite);
+        }
+
+        if (data.isFavorite) {
+          toast.success(data.message || 'Добавлено в избранное');
+        } else toast.info(data.message || 'Удалено из избранного');
+      } catch (innerError: any) {
+        if (innerError.response?.status === 404) {
+          const newId = await ensureSockExists();
+
+          const data = await performToggle(newId);
+
+          if (data.isFavorite !== newStatus) {
+            setIsFavorite(data.isFavorite);
+            onFavoriteChange?.(data.isFavorite);
+          }
+
+          if (data.isFavorite) {
+            toast.success(data.message || 'Добавлено в избранное');
+          } else toast.info(data.message || 'Удалено из избранного');
+        } else {
+          throw innerError;
+        }
       }
 
       refreshFavorites();
-
-      if (serverStatus) {
-        toast.success(message || 'Добавлено в избранное');
-      } else {
-        toast.info(message || 'Удалено из избранного');
-      }
     } catch (error) {
       console.error('Ошибка избранного:', error);
 

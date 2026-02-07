@@ -155,24 +155,53 @@ router.post(
     }
 
     try {
-      await CustomSocks.create({
-        name,
-        price: +price,
-        quantity: 1,
-        colorId,
-        patternId,
-        pictureId,
-        orderId: cart.id,
-        userId,
+      // 1. Сначала ищем, нет ли такого носка уже в этой корзине
+      let sock = await CustomSocks.findOne({
+        where: {
+          orderId: cart.id,
+          colorId,
+          patternId: patternId || null,
+          pictureId: pictureId || null,
+          userId,
+        },
       });
+
+      if (sock) {
+        // Если есть — просто увеличиваем количество
+        await sock.increment('quantity');
+      } else {
+        // 2. Если в корзине нет, ищем "свободный" носок (дизайн без заказа, например из избранного)
+        sock = await CustomSocks.findOne({
+          where: {
+            orderId: null,
+            colorId,
+            patternId: patternId || null,
+            pictureId: pictureId || null,
+            userId,
+          },
+        });
+
+        if (sock) {
+          // Если нашли свободный — привязываем его к корзине
+          await sock.update({ orderId: cart.id, quantity: 1, name: name || sock.name });
+        } else {
+          // 3. И только если ничего не нашли — создаем новый
+          sock = await CustomSocks.create({
+            name,
+            price: +price,
+            quantity: 1,
+            colorId,
+            patternId,
+            pictureId,
+            orderId: cart.id,
+            userId,
+          });
+        }
+      }
 
       await cart.increment('totalPrice', { by: price });
       await cart.reload({
-        include: [
-          {
-            association: 'customSocks',
-          },
-        ],
+        include: [{ association: 'customSocks' }],
       });
 
       res.status(201).json({

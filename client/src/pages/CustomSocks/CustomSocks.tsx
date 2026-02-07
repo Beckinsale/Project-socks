@@ -228,7 +228,7 @@ export default function ConstructorSocks() {
                 patternId={selectedPattern?.id}
                 pictureId={selectedPicture?.id}
                 onQuantityChange={(_, newId) => {
-                  if (newId) setCustomSockId(newId);
+                  setCustomSockId(newId || null);
                 }}
                 price={price}
               />
