@@ -155,7 +155,6 @@ router.post(
     }
 
     try {
-      // 1. Сначала ищем, нет ли такого носка уже в этой корзине
       let sock = await CustomSocks.findOne({
         where: {
           orderId: cart.id,
@@ -167,10 +166,8 @@ router.post(
       });
 
       if (sock) {
-        // Если есть — просто увеличиваем количество
         await sock.increment('quantity');
       } else {
-        // 2. Если в корзине нет, ищем "свободный" носок (дизайн без заказа, например из избранного)
         sock = await CustomSocks.findOne({
           where: {
             orderId: null,
@@ -182,10 +179,8 @@ router.post(
         });
 
         if (sock) {
-          // Если нашли свободный — привязываем его к корзине
           await sock.update({ orderId: cart.id, quantity: 1, name: name || sock.name });
         } else {
-          // 3. И только если ничего не нашли — создаем новый
           sock = await CustomSocks.create({
             name: name || 'Временное имя',
             price: +price,
