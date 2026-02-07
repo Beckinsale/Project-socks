@@ -31,7 +31,7 @@ export default function AddToFavorites({
   pictureId,
   price,
   isBadge = false,
-  name = 'Новый носок',
+  name,
   ...props
 }: AddToFavoritesProps) {
   const [isFavorite, setIsFavorite] = useState<boolean>(
@@ -122,12 +122,8 @@ export default function AddToFavorites({
       const ensureSockExists = async () => {
         setIsLoading(true);
 
-        const socksResponse = await $api.get('/socks');
-        const lastId = socksResponse.data.data[0]?.id || 0;
-        const finalName = `Носок #${lastId + 1}`;
-
         const payload = {
-          name: finalName,
+          name: name || undefined,
           price: price || 990,
           colorId,
           patternId: patternId || null,

@@ -146,7 +146,7 @@ router.post(
     const { name, price, quantity, colorId, patternId, pictureId } = req.body;
     const cart = res.locals.cart;
 
-    if (!(name && price && quantity && colorId)) {
+    if (!(price && quantity && colorId)) {
       console.error('Не заполнены обязательные поля');
 
       return res.status(400).json({
@@ -187,7 +187,7 @@ router.post(
         } else {
           // 3. И только если ничего не нашли — создаем новый
           sock = await CustomSocks.create({
-            name,
+            name: name || 'Временное имя',
             price: +price,
             quantity: 1,
             colorId,
@@ -196,6 +196,10 @@ router.post(
             orderId: cart.id,
             userId,
           });
+
+          if (!name) {
+            await sock.update({ name: `Носок #${sock.id}` });
+          }
         }
       }
 

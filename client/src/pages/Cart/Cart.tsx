@@ -92,7 +92,6 @@ export default function Cart() {
     }
   };
 
-  
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-white">
@@ -195,7 +194,7 @@ export default function Cart() {
                       className="w-6 h-6 border rounded-full shrink-0"
                       style={{ backgroundColor: sock.color?.code }}
                     />
-                    <span className="text-slate-700">{sock.pattern?.name}</span>
+                    <span className="text-slate-700">{sock.color?.name}</span>
                   </div>
                   {sock?.pattern && (
                     <div className="flex items-center gap-3">

@@ -43,7 +43,7 @@ router.post('/', verifyAccessToken, validateNumbers, async (req, res) => {
 
   try {
     const newSock = await CustomSocks.create({
-      name: name || 'Новый носок',
+      name: name || 'Временное имя',
       price: price || 990,
       colorId,
       patternId: patternId || null,
@@ -51,6 +51,10 @@ router.post('/', verifyAccessToken, validateNumbers, async (req, res) => {
       userId,
       quantity: 1,
     });
+
+    if (!name) {
+      await newSock.update({ name: `Носок #${newSock.id}` });
+    }
 
     res.status(201).json({
       message: 'Дизайн сохранен',

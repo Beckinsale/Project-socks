@@ -31,7 +31,7 @@ export default function AddToCart({
   className,
   children,
   initialQuantity = 0,
-  name = 'Новый носок',
+  name,
   ...props
 }: AddToCartProps) {
   const [quantity, setQuantity] = useState<number>(initialQuantity);
@@ -110,12 +110,8 @@ export default function AddToCart({
 
     setIsLoading(true);
     try {
-      const socksResponse = await $api.get('/socks');
-      const lastId = socksResponse.data.data[0]?.id || 0;
-      const finalName = `Носок #${lastId + 1}`;
-
       const payload = {
-        name: finalName,
+        name: name || undefined,
         price: price || 990,
         colorId,
         patternId: patternId || null,
