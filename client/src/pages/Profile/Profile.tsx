@@ -241,7 +241,7 @@ export default function Profile() {
                       <Share sockId={design.id} isBadge={true} />
                       <AddToFavorites
                         sockId={design.id}
-                        colorId={design.colorId}
+                        colorId={design.colorId!}
                         patternId={design.patternId}
                         pictureId={design.pictureId}
                         price={design.price}
