@@ -70,7 +70,7 @@ export default function Cart() {
     }
   };
 
-  const orderToCart = async () => {
+  const addToCart = async () => {
     try {
       if (socks.length < 1) return toast.error('Корзина пуста!');
 
@@ -235,15 +235,12 @@ export default function Cart() {
                       patternId={sock.patternId}
                       pictureId={sock.pictureId}
                       price={sock.price}
-                      name={sock.name}
-                      isFavorite={true}
                       isBadge={true}
                       className={cn('relative top-auto right-auto w-5 h-5')}
                     />
                   </button>
                   <AddToCart
                     sockId={sock.id}
-                    name={sock.name}
                     price={sock.price}
                     colorId={sock.colorId!}
                     patternId={sock.patternId}
@@ -294,7 +291,7 @@ export default function Cart() {
               </span>
             </div>
             <button
-              onClick={orderToCart}
+              onClick={addToCart}
               className="w-full flex items-center justify-center gap-2 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-100 transition-all hover:shadow-xl active:scale-[0.98]"
             >
               <span>Оформить заказ</span>

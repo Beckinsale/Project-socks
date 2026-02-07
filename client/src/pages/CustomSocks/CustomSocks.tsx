@@ -21,7 +21,6 @@ export default function ConstructorSocks() {
   const [data, setData] = useState<Data | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [customSockId, setCustomSockId] = useState<number | null>(null);
-  const [lastCreatedSockId, setLastCreatedSockId] = useState<number>(0);
   const [price, setPrice] = useState<number>(990);
   const [selectedColor, setSelectedColor] = useState<Color | null>(null);
   const [selectedPattern, setSelectedPattern] = useState<Pattern | null>(null);
@@ -61,8 +60,6 @@ export default function ConstructorSocks() {
 
       const socks = socksRes.data.data;
       const favorites = favsRes.data.data;
-      const count = socksRes.data.data.length;
-      setLastCreatedSockId(count);
 
       const matchingSock = socks.find((sock: CustomSockType) => {
         return (
@@ -227,7 +224,6 @@ export default function ConstructorSocks() {
             <div className="flex flex-col items-center w-full gap-4 pt-6 mt-auto border-t sm:flex-row">
               <AddToCartButton
                 sockId={customSockId}
-                name={`Носок #${lastCreatedSockId + 1}`}
                 colorId={selectedColor?.id!}
                 patternId={selectedPattern?.id}
                 pictureId={selectedPicture?.id}

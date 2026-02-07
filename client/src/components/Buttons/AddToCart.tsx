@@ -23,15 +23,15 @@ interface AddToCartProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 export default function AddToCart({
   sockId: initialSockId,
-  name,
   price,
   colorId,
   patternId,
   pictureId,
-  initialQuantity = 0,
   onQuantityChange,
   className,
   children,
+  initialQuantity = 0,
+  name = 'Новый носок',
   ...props
 }: AddToCartProps) {
   const [quantity, setQuantity] = useState<number>(initialQuantity);
@@ -43,13 +43,13 @@ export default function AddToCart({
   const { user } = useOutletContext<{ user: UserType | null }>();
 
   useEffect(() => {
-    if (initialQuantity > 0 && initialSockId) {
-      setQuantity(initialQuantity);
-      setActiveSockId(initialSockId);
-      return;
-    }
+    setActiveSockId(initialSockId || null);
+    setQuantity(initialQuantity);
+  }, [initialSockId, initialQuantity]);
 
+  useEffect(() => {
     const checkStatus = async () => {
+      if (!user) return;
       try {
         const [socksRes, cartRes] = await Promise.all([
           $api.get('/socks'),
@@ -72,36 +72,35 @@ export default function AddToCart({
           if (matchingSock) foundSockId = matchingSock.id;
         }
 
-        setActiveSockId(foundSockId);
+        if (foundSockId) {
+          setActiveSockId(foundSockId);
 
-        if (foundSockId && cartOrders && cartOrders.length > 0) {
-          const allCartSocks = cartOrders.flatMap(
-            (order: any) => order.customSocks || [],
-          );
-          const cartItem = allCartSocks.find(
-            (s: any) => (s.CustomSocks?.id || s.id) === foundSockId,
-          );
+          if (cartOrders && cartOrders.length > 0) {
+            const allCartSocks = cartOrders.flatMap(
+              (order: any) => order.customSocks || [],
+            );
+            const cartItem = allCartSocks.find(
+              (s: any) => (s.CustomSocks?.id || s.id) === foundSockId,
+            );
 
-          const newQty = cartItem ? cartItem.quantity : 0;
-          setQuantity(newQty);
-          onQuantityChange?.(newQty, foundSockId);
+            const newQty = cartItem ? cartItem.quantity : 0;
+            setQuantity(newQty);
+            if (newQty !== quantity) {
+              onQuantityChange?.(newQty, foundSockId);
+            }
+          }
         } else {
           setQuantity(0);
-          onQuantityChange?.(0, foundSockId);
         }
       } catch (error) {
         console.error('Ошибка проверки статуса:', error);
       }
     };
 
-    checkStatus();
-  }, [initialSockId, colorId, patternId, pictureId, initialQuantity]);
-
-  useEffect(() => {
-    if (initialQuantity !== quantity) {
-      setQuantity(initialQuantity);
+    if (initialQuantity === 0) {
+      checkStatus();
     }
-  }, [initialQuantity]);
+  }, [initialSockId, colorId, patternId, pictureId, user]);
 
   const addToCartHandler = async () => {
     if (!user) {
@@ -111,12 +110,9 @@ export default function AddToCart({
 
     setIsLoading(true);
     try {
-      let finalName = name;
-      if (!finalName) {
-        const socksResponse = await $api.get('/socks');
-        const count = socksResponse.data.data.length;
-        finalName = `Носок #${count + 1}`;
-      }
+      const socksResponse = await $api.get('/socks');
+      const count = socksResponse.data.data.length;
+      const finalName = `Носок #${count + 1}` || name;
 
       const payload = {
         name: finalName,

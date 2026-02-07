@@ -25,13 +25,13 @@ export default function AddToFavorites({
   sockId: initialSockId,
   isFavorite: externalIsFavorite,
   onFavoriteChange,
-  isBadge = false,
   className,
   colorId,
   patternId,
   pictureId,
   price,
-  name,
+  isBadge = false,
+  name = 'Новый носок',
   ...props
 }: AddToFavoritesProps) {
   const [isFavorite, setIsFavorite] = useState<boolean>(
@@ -45,10 +45,11 @@ export default function AddToFavorites({
   const { refreshFavorites } = useRefresh();
 
   useEffect(() => {
+    setActiveSockId(initialSockId || null);
     if (externalIsFavorite !== undefined) {
       setIsFavorite(externalIsFavorite);
     }
-  }, [externalIsFavorite]);
+  }, [initialSockId, externalIsFavorite]);
 
   useEffect(() => {
     const checkStatus = async () => {
@@ -74,9 +75,8 @@ export default function AddToFavorites({
           if (matchingSock) currentId = matchingSock.id;
         }
 
-        setActiveSockId(currentId);
-
         if (currentId) {
+          setActiveSockId(currentId);
           const isFav = favorites.some(
             (f: any) => f.customSockId === currentId,
           );
@@ -91,7 +91,9 @@ export default function AddToFavorites({
       }
     };
 
-    checkStatus();
+    if (externalIsFavorite === undefined) {
+      checkStatus();
+    }
   }, [initialSockId, colorId, patternId, pictureId, user]);
 
   const toggleHandler = async (e: React.MouseEvent) => {
@@ -103,32 +105,24 @@ export default function AddToFavorites({
       return;
     }
     try {
+      const socksResponse = await $api.get('/socks');
+      const count = socksResponse.data.data.length;
+      const finalName = `Носок #${count + 1}` || name;
+
       let currentId = activeSockId;
 
       if (!currentId && colorId !== undefined) {
-        const socksRes = await $api.get('/socks');
-        const count = socksRes.data.data.length;
-
         const payload = {
-          name: name || `Носок #${count + 1}`,
+          name: finalName,
           price: price || 990,
           colorId,
           patternId: patternId || null,
           pictureId: pictureId || null,
-          quantity: 1,
         };
 
-        const createRes = await $api.post('/orders/cart', payload);
-        const cart = createRes.data.data;
-        const newSock = cart.customSocks.find((s: any) => {
-          const sock = s.CustomSocks || s;
-          return (
-            Number(sock.colorId) === Number(colorId) &&
-            (Number(sock.patternId) || null) === (Number(patternId) || null) &&
-            (Number(sock.pictureId) || null) === (Number(pictureId) || null)
-          );
-        });
-        currentId = newSock?.CustomSocks?.id || newSock?.id;
+        const createRes = await $api.post('/socks', payload);
+        const newSock = createRes.data.data;
+        currentId = newSock.id;
         setActiveSockId(currentId);
       }
 

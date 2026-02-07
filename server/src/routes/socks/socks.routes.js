@@ -33,6 +33,35 @@ router.get('/', verifyAccessToken, async (req, res) => {
   }
 });
 
+router.post('/', verifyAccessToken, validateNumbers, async (req, res) => {
+  const { id: userId } = res.locals.user;
+  const { name, price, colorId, patternId, pictureId } = req.body;
+
+  if (!colorId) {
+    return res.status(400).json({ error: 'Цвет обязателен' });
+  }
+
+  try {
+    const newSock = await CustomSocks.create({
+      name: name || 'Новый носок',
+      price: price || 990,
+      colorId,
+      patternId: patternId || null,
+      pictureId: pictureId || null,
+      userId,
+      quantity: 1,
+    });
+
+    res.status(201).json({
+      message: 'Дизайн сохранен',
+      data: newSock,
+    });
+  } catch (err) {
+    console.error(`error ${req.method} ${req.path} `, err);
+    res.status(500).json({ error: 'Ошибка при сохранении дизайна' });
+  }
+});
+
 router.get('/:id', async (req, res) => {
   const { id } = req.params;
 

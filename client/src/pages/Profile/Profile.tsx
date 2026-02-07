@@ -245,7 +245,6 @@ export default function Profile() {
                         patternId={design.patternId}
                         pictureId={design.pictureId}
                         price={design.price}
-                        name={design.name}
                         isBadge={true}
                       />
                       <Link to={`/create/${design.id}`}>
@@ -318,7 +317,6 @@ export default function Profile() {
                         <div className="flex flex-col items-center justify-between w-full gap-3 pt-4 mt-auto border-t">
                           <AddToCart
                             sockId={design.id}
-                            name={design.name}
                             price={design.price}
                             colorId={design.colorId!}
                             patternId={design.patternId}
