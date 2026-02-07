@@ -6,6 +6,7 @@ module.exports = (sequelize, DataTypes) => {
       this.hasMany(Favorites, {
         foreignKey: 'customSockId',
         as: 'favorites',
+        onDelete: 'CASCADE',
       });
       this.belongsTo(Orders, {
         foreignKey: 'orderId',

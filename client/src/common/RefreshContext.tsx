@@ -21,7 +21,7 @@ const RefreshContext = createContext<RefreshContextType | undefined>(undefined);
 export const useRefresh = () => {
   const context = useContext(RefreshContext);
   if (!context) {
-    throw new Error('useRefresh must be used within a RefreshProvider');
+    throw new Error('useRefresh должен быть в RefreshProvider');
   }
   return context;
 };
@@ -47,7 +47,7 @@ export const RefreshProvider: React.FC<{
         setCartCount(count);
       }
     } catch (error) {
-      console.error('Error fetching cart count:', error);
+      console.error('Ошибка получения данных количества в корзине: ', error);
     }
   }, [user]);
 
@@ -62,7 +62,7 @@ export const RefreshProvider: React.FC<{
         setFavoritesCount(response.data.data.length);
       }
     } catch (error) {
-      console.error('Error fetching favorites count:', error);
+      console.error('Ошибка получения данных количества в избранном: ', error);
     }
   }, [user]);
 

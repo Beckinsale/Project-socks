@@ -195,7 +195,7 @@ export default function Cart() {
                       className="w-6 h-6 border rounded-full shrink-0"
                       style={{ backgroundColor: sock.color?.code }}
                     />
-                    <span className="text-slate-700">{sock.pattern.name}</span>
+                    <span className="text-slate-700">{sock.pattern?.name}</span>
                   </div>
                   {sock?.pattern && (
                     <div className="flex items-center gap-3">
@@ -231,7 +231,7 @@ export default function Cart() {
                   <button className="p-2 text-slate-400">
                     <AddToFavorites
                       sockId={sock.id}
-                      colorId={sock.colorId}
+                      colorId={sock.colorId!}
                       patternId={sock.patternId}
                       pictureId={sock.pictureId}
                       price={sock.price}

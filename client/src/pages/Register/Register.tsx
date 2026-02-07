@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, FormEvent } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,37 +11,38 @@ import {
 } from '@/components/ui/card';
 import { Eye, EyeOff, User } from 'lucide-react';
 import $api, { setAccessToken } from '../../../shared/axios.instance';
-import { Label } from '@radix-ui/react-dropdown-menu';
-import { Input } from '@mui/material';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { UserType } from '@/types/auth';
 
 export default function Register() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const navigate = useNavigate();
-  const { setUser } = useOutletContext();
+  const { setUser } = useOutletContext<{ setUser: (user: UserType | null) => void }>();
 
-  const registerHandler = async (e) => {
+  const registerHandler = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
     setErrors({});
 
-    const formData = new FormData(e.target);
+    const formData = new FormData(e.currentTarget);
     const data = Object.fromEntries(formData);
 
-    const newErrors = {};
+    const newErrors: Record<string, string> = {};
 
-    if (!data.username || data.username.trim() === '') {
+    if (!data.username || typeof data.username !== 'string' || data.username.trim() === '') {
       newErrors.username = 'Имя пользователя не может быть пустым';
     }
 
-    if (!data.email || data.email.trim() === '') {
+    if (!data.email || typeof data.email !== 'string' || data.email.trim() === '') {
       newErrors.email = 'Email не может быть пустым';
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
       newErrors.email = 'Некорректный формат Email';
     }
 
-    if (!data.password || data.password.trim() === '') {
+    if (!data.password || typeof data.password !== 'string' || data.password.trim() === '') {
       newErrors.password = 'Пароль не может быть пустым';
     }
 
@@ -51,18 +52,14 @@ export default function Register() {
       return;
     }
 
-    const dataResult = {
-      ...data,
-    };
-
     try {
-      const response = await $api.post('/user/register', dataResult);
-      if (response && response.status === 200) {
+      const response = await $api.post('/user/register', data);
+      if (response && (response.status === 200 || response.status === 201)) {
         setAccessToken(response.data.accessToken);
         setUser(response.data.user);
         navigate('/profile');
       }
-    } catch (error) {
+    } catch (error: any) {
       if (error.response && error.response.data) {
         setErrors(error.response.data);
       } else {

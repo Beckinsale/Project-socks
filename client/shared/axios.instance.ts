@@ -1,17 +1,17 @@
-import axios from 'axios';
+import axios, { InternalAxiosRequestConfig, AxiosResponse } from 'axios';
 
 const $api = axios.create({
   baseURL: 'http://localhost:3000/api',
   withCredentials: true,
 });
 
-let accessToken = '';
+let accessToken: string = '';
 
-export function setAccessToken(newAccessToken) {
+export function setAccessToken(newAccessToken: string): void {
   accessToken = newAccessToken;
 }
 
-$api.interceptors.request.use((config) => {
+$api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (!config.headers.Authorization) {
     config.headers.Authorization = 'Bearer ' + accessToken;
   }
@@ -19,13 +19,13 @@ $api.interceptors.request.use((config) => {
 });
 
 $api.interceptors.response.use(
-  (response) => {
+  (response: AxiosResponse) => {
     return response;
   },
-  async (error) => {
+  async (error: any) => {
     const prevRequest = error.config;
 
-    if (error.response.status === 403 && !prevRequest.sent) {
+    if (error.response?.status === 403 && !prevRequest.sent) {
       try {
         const response = await axios(
           'http://localhost:3000/api/tokens/refresh',
@@ -33,14 +33,14 @@ $api.interceptors.response.use(
             withCredentials: true,
           },
         );
-        const { accessToken } = response.data;
-        setAccessToken(accessToken);
+        const { accessToken: newAccessToken } = response.data;
+        setAccessToken(newAccessToken);
         prevRequest.sent = true;
-        prevRequest.headers.Authorization = 'Bearer ' + accessToken;
+        prevRequest.headers.Authorization = 'Bearer ' + newAccessToken;
 
         return $api(prevRequest);
-      } catch (error) {
-        return Promise.reject(error);
+      } catch (err) {
+        return Promise.reject(err);
       }
     }
     return Promise.reject(error);
