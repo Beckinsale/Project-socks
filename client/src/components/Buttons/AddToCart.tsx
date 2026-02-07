@@ -111,8 +111,8 @@ export default function AddToCart({
     setIsLoading(true);
     try {
       const socksResponse = await $api.get('/socks');
-      const count = socksResponse.data.data.length;
-      const finalName = `Носок #${count + 1}` || name;
+      const lastSockId = socksResponse.data.data.reverse().at(-1)?.id || 0;
+      const finalName = `Носок #${lastSockId + 1}` || name;
 
       const payload = {
         name: finalName,
