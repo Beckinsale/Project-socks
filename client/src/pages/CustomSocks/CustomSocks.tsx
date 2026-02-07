@@ -84,9 +84,16 @@ export default function ConstructorSocks() {
   };
 
   useEffect(() => {
-    setCustomSockId(null);
-    setIsFavorite(false);
-    checkExistingSock();
+    try {
+      const fetchData = async () => {
+        setCustomSockId(null);
+        setIsFavorite(false);
+        await checkExistingSock();
+      };
+      fetchData();
+    } catch (error) {
+      console.error('Ошибка: ', error);
+    }
   }, [selectedColor, selectedPattern, selectedPicture, user]);
 
   useEffect(() => {
